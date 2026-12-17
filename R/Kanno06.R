@@ -1,33 +1,39 @@
-#' GMPE function for Kanno et al.(2006)
+#' Kanno et al. (2006)
 #'
-#' \code{Kanno06} returns the ground-motion prediction with it sigma of Kanno et al.(2006) GMPE.
+#' Estimate ground motion and log standard deviation for one crustal, interface
+#'   or intraslab earthquake scenario.
 #'
-#'Kanno, T., A. Narita, N. Morikawa, H. Fujiwara, and Y. Fukushima (2006), A new attenuation relation
-#'for strong ground motion in japan based on recorded data, Bulletin of the Seismological Society of America,
-#' 96(3), 879-897.
-#'\doi{10.1785/0120050138}
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Prd Use 0 for PGA or a period from 0.05 to 5 seconds for spectral
+#'   acceleration.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
+#' @param depth Hypocentral depth below the surface (km).
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Prd Period of spectral acceleration.
-#' @param Vs30 Vs30(m/s).
-#' @param depth hypocentral depth(km).
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{depth}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, Vs30, depth.
+#' @references
+#' Kanno, T., A. Narita, N. Morikawa, H. Fujiwara, and Y. Fukushima (2006), A new
+#'   attenuation relation for strong ground motion in Japan based on recorded data,
+#'   Bulletin of the Seismological Society of America, 96(3), 879-897.
+#'   \doi{10.1785/0120050138}
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' Kanno06(6, 20, 0, 760, 10)
-#' Kanno06(7, 10, 0, 760, 10)
+#' Kanno06(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760, depth = 10)
 #'
 #' @export
 Kanno06 <- function(Mag, Rrup, Prd, Vs30, depth) {
-  #subroutine kanno2006 (mag, Rrup, specT, period2, lnY, sigma, iflag, vs30, depth )
-  if (Prd != 0 & (Prd < 0.05 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Kanno06", environment())
   retvals <- .Fortran("kanno2006", mag=as.single(Mag), Rrup=as.single(Rrup), specT=as.single(Prd),
-                      period2=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1),
-                      iflag=as.integer(1), vs30=as.single(Vs30), depth=as.single(depth))
+                      period2=as.single(0), lnY=as.single(0.1), sigma=as.single(0),
+                      iflag=as.integer(0), vs30=as.single(Vs30), depth=as.single(depth))
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "iflag", "Vs30", "depth")
-  return(retvals)
+  check_result(retvals)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/BSSA14_tw_E02.R
 \name{BSSA14.tw.E02}
 \alias{BSSA14.tw.E02}
-\title{GMPE function for Boore et al.(2014) NGA-West2 model}
+\title{Boore et al. (2014), Taiwan E02}
 \usage{
 BSSA14.tw.E02(
   Mag,
@@ -16,37 +16,52 @@ BSSA14.tw.E02(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 7.5 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon.}
 
-\item{regionflag}{Regional attenuation flag, 0 = Global, 1 = China-Turkey, 2 = Italy-Japan.}
+\item{regionflag}{Regional attenuation flag, 0 = Global, 1 = China-Turkey, 2 =
+Italy-Japan.}
 
-\item{basinflag}{Basin Adjustments.}
+\item{basinflag}{Basin adjustment switch (0 off, 1 on) for routines that
+implement the term.}
 }
 \value{
-A list will be return, including mag, Rjb, specT, period, lnY, sigma, iflag, Vs30, ftype, pga4nl,
-Z10, regionflag, basinflag, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rjb}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{ftype},
+  \code{pga4nl}, \code{Z1.0}, \code{regionflag}, \code{basinflag}, \code{phi},
+  \code{tau}.
 }
 \description{
-\code{BSSA14.tw.E02} returns the ground-motion prediction with it sigma of Boore et al.(2014) GMPE
-adjusted to Taiwan.
-}
-\details{
-Boore, D. M., J. P. Stewart, E. Seyhan, and G. M. Atkinson (2014), NGA-west2 equations for predicting
-PGA, PGV, and 5% damped PSA for shallow crustal earthquakes, Earthquake Spectra, 30(3), 1057-1085.
-\doi{10.1193/070113EQS184M}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. The suffix identifies a Taiwan coefficient set. The cited paper
+  describes the parent model.
 }
 \examples{
-BSSA14.tw.E02(6, 20, 0, 760, 0, 0.5, 0, 0)
-BSSA14.tw.E02(7, 20, 0, 760, 0, 0.5, 0, 0)
+BSSA14.tw.E02(Mag = 6, Rjb = 20, Prd = 0, Vs30 = 760, ftype = 0,
+              Z1.0 = 0.5, regionflag = 0, basinflag = 0)
 
+}
+\references{
+Boore, D. M., J. P. Stewart, E. Seyhan, and G. M. Atkinson (2014), NGA-West2
+  equations for predicting PGA, PGV, and 5\% damped PSA for shallow crustal
+  earthquakes, Earthquake Spectra, 30(3), 1057-1085. \doi{10.1193/070113EQS184M}
+}
+\seealso{
+\code{\link{BSSA14}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

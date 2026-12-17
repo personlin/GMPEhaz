@@ -2,7 +2,7 @@
 % Please edit documentation in R/atten2.R
 \name{atten2}
 \alias{atten2}
-\title{Wrap function for all GMPE}
+\title{Draw attenuation curves and response spectra}
 \usage{
 atten2(
   GMPEname,
@@ -13,36 +13,52 @@ atten2(
   RV = 0,
   depth,
   ftype = 0,
-  plot = FALSE
+  plot = FALSE,
+  ...
 )
 }
 \arguments{
-\item{GMPEname}{Name of GMPE.}
+\item{GMPEname}{One name from \code{\link{GMPEhaz.model}}.}
 
-\item{Periods}{Periods of response spetra}
+\item{Periods}{Zero for PGA or positive oscillator periods in seconds.}
 
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Earthquake magnitude on the scale used by the model.}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Rupture distance in km for models that accept this argument.
+Omit for models requiring only \code{Rjb}. Distances are never substituted.}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to top of rupture in km, where applicable.}
 
-\item{RV}{Indicator of reverse fault.}
+\item{RV}{Legacy reverse-fault indicator for \code{\link{Camp03H}}.
+Supply \code{Frv} instead if preferred.}
 
-\item{depth}{Focal depth.}
+\item{depth}{Hypocentral depth in km for models with this input.}
 
-\item{ftype}{style of fault.}
+\item{ftype}{Model-specific fault or subduction event code.}
 
-\item{plot}{flag for plot or not.}
+\item{plot}{If \code{TRUE}, print a lattice plot. The horizontal axis uses
+the first varying distance, period or magnitude. If only other inputs
+vary, the axis shows the scenario number. A single scenario is a point.}
+
+\item{...}{Additional named inputs required by the chosen model.}
 }
 \value{
-A list will be return, including mag, Rjb, ftype, specT, period, lnY, sigma, iflag, Vs30, phi, tau.
+A data frame with one row per scenario. For historical compatibility
+  \strong{the column named \code{lnY} contains linear acceleration in g}.
+  \code{sigma} remains on the natural-log scale.
 }
 \description{
-\code{atten2} returns the ground-motion prediction with it sigma of any GMPE.
+Legacy acceleration interface. For a consistent natural-log output and
+explicit units use \code{\link{predict_gmpe}}.
+}
+\details{
+Scalars are repeated. Longer vectors are paired row by row.
+  The legacy arguments \code{Rrup}, \code{depth}, \code{Ztor}, \code{RV}
+  and \code{ftype} are ignored where the model has no corresponding input.
+  Negative special codes are unavailable through this acceleration interface.
 }
 \examples{
-atten2("LL08Rock", 0, Mag=c(6,7,8), 20, 0, 0, 10, 0, FALSE)
-atten2("LL08Rock", Periods=c(0.01, 0.1, 0.2, 0.5, 1, 2, 5), 6, 10, 0, 0, 10, 0, FALSE)
-
+atten2("LL08Rock", 0, Mag = c(6, 7), Rrup = 20, depth = 10)
+atten2("LL08Soil", c(0, 0.1, 0.2, 0.5, 1, 2), 6, 20, depth = 10, plot = TRUE)
+atten2("BSSA14", 0, Mag = 6.5, Rjb = c(10, 20, 40), Vs30 = 760, Z1.0 = 0.5)
 }

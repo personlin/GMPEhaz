@@ -1,47 +1,56 @@
-#' GMPE function for Chao et al.(2018)
+#' Chao et al. (2018), Taiwan
 #'
-#' \code{Chao2018} returns the ground-motion prediction with it sigma of Chao et al.(2018) GMPE.
+#' Estimate ground motion and log standard deviation for one crustal, interface
+#'   or intraslab earthquake scenario. The year identifies the bundled
+#'   implementation. The related 2020 publication may use different coefficients.
 #'
-#'Chao et al.(2018)
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+#'   acceleration. The special code -2 selects PGV.
+#' @param ftype For crustal events use -1 normal, 0 strike-slip or 1 reverse. For
+#'   subduction use 0 interface or 1 intraslab.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
+#' @param Vs30_class Use 1 for a measured Vs30 and 0 for an estimated value.
+#' @param Ztor Depth to the top of the rupture (km).
+#' @param Z1.0 Depth (km) to the 1.0 km/s shear-wave velocity horizon. Must be
+#'   positive.
+#' @param sourcetype Source setting (0 crustal, 1 subduction).
+#' @param msasflag Use 0 for a mainshock and 1 for an aftershock.
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Prd Period of spectral acceleration.
-#' @param Vs30 Vs30(m/s).
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param Z1.0 the depth to the shear-wave velocity horizon of 1.0(km/s).
-#' @param Vs30_class Vs30 data class, 0 for estimated, 1 for measured.
-#' @param sourcetype source type, 0 for crustal, 1 for Subduction.
-#' @param ftype style of faulting, -1 for Normal, 0 for Strike-Slip, 1 for Reverse for sourcetype = 0.
-#' 0 for interface, 1 for intraslab for soucetype = 1.
-#' @param msasflag Mainshock and Aftershocks flag, 0 = Mainshocks, 1 = Aftershocks.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. Negative codes return
+#'   native values. Do not apply the acceleration conversion to them. \code{phi} and
+#'   \code{tau} are the within-event and between-event terms. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{ftype}, \code{lnY},
+#'   \code{sigma}, \code{specT}, \code{Vs30}, \code{Ztor}, \code{Z10},
+#'   \code{Vs30_class}, \code{period}, \code{iflag}, \code{sourcetype}, \code{phi},
+#'   \code{tau}, \code{msasflag}.
 #'
-#' @return A list will be return, including mag, Rrup, ftype, lnY, sigma, sclass, specT, attenName, period, iflag, sourcetype, depth, phi, tau.
+#' @references
+#' Chao, S.-H., Chiou, B., Hsu, C.-C., and Lin, P.-S. (2020). A horizontal
+#'   ground-motion model for crustal and subduction earthquakes in Taiwan.
+#'   Earthquake Spectra. \doi{10.1177/8755293019891711}
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' Chao2018(6, 20, 0, 0, 760, 0, 0, 0, 0)
-#' Chao2018(7, 10, 0, 0, 760, 0, 0, 0, 0)
+#' Chao2018(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, Vs30 = 760,
+#'          Vs30_class = 0, Ztor = 0, Z1.0 = 0.05, sourcetype = 0)
 #'
 #' @export
 Chao2018 <- function(Mag, Rrup, Prd=0, ftype=0, Vs30=760, Vs30_class=0, Ztor = 0, Z1.0=0.0058959, sourcetype=0,
                      msasflag = 0){
-  # subroutine S04_Chao2018 ( mag, dist, ftype, lnY, sigma, specT, vs, Ztor, Z10,
-  #               1            vs30_class, attenName, period2, iflag, sourcetype, phi, tau, msasflag )  # c Set attenuation name
-  # c     Sourcetype = 0 Crustal
-  # c     Sourcetype = 1 Subduction
-  # c     Vs30_class = 0 for estimated
-  # c     Vs30_class = 1 for measured
-  if (Prd != 0 & Prd != -2 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
-  retvals <- .Fortran("S04_Chao2018", mag=as.single(Mag), dist=as.single(Rrup), ftype=as.single(ftype),
-                      lnY=as.single(0.1), sigma=as.single(0.1), specT=as.single(Prd), vs=as.single(Vs30),
+  check_inputs("Chao2018", environment())
+  retvals <- .Fortran("r_s04_chao2018", mag=as.single(Mag), dist=as.single(Rrup), ftype=as.single(ftype),
+                      lnY=as.single(0.1), sigma=as.single(0), specT=as.single(Prd), vs=as.single(Vs30),
                       Ztor=as.single(Ztor), Z10=as.single(Z1.0), vs30_class=as.integer(Vs30_class),
-                      attenName=as.character("attenName"), period1=as.single(0), iflag=as.integer(0),
+                      period1=as.single(0), iflag=as.integer(0),
                       sourcetype=as.single(sourcetype),
                       phi=as.single(0.0), tau=as.single(0.0), msasflag=as.integer(msasflag))
   names(retvals) <- c("mag", "Rrup", "ftype", "lnY", "sigma", "specT", "Vs30", "Ztor", "Z10", "Vs30_class",
-                      "attenName", "period", "iflag", "sourcetype", "phi", "tau", "msasflag")
-  retvals$attenName <- NULL
-  return(retvals)
+                      "period", "iflag", "sourcetype", "phi", "tau", "msasflag")
+  check_result(retvals)
 }

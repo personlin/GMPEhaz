@@ -288,6 +288,8 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,cmT,iflag)
             call S24_interp (period(count1),period(count2),c5(count1),c5(count2),
      +                   specT,c5T,iflag)
+            call S24_interp (period(count1),period(count2),deltac5(count1),deltac5(count2),
+     +                   specT,deltac5T,iflag)
             call S24_interp (period(count1),period(count2),c6(count1),c6(count2),
      +                   specT,c6T,iflag)
             call S24_interp (period(count1),period(count2),cHM(count1),cHM(count2),
@@ -356,6 +358,8 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,sigma1meaT,iflag)
             call S24_interp (period(count1),period(count2),sigma2mea(count1),sigma2mea(count2),
      +                   specT,sigma2meaT,iflag)
+            call S24_interp (period(count1),period(count2),sigma3(count1),sigma3(count2),
+     +                   specT,sigma3T,iflag)
             call S24_interp (period(count1),period(count2),sigma1inf(count1),sigma1inf(count2),
      +                   specT,sigma1infT,iflag)
             call S24_interp (period(count1),period(count2),sigma2inf(count1),sigma2inf(count2),
@@ -541,7 +545,8 @@ C     Current code set for Measured Vs30 values (i.e., Vs30class=1)
           phiss = phiss2MT
       endif
 
-        sigma = sqrt((1+NL0)**2.0*(tau)**2.0+sigmaNL0**2.0)
+        tau = (1+NL0)*tau
+        sigma = sqrt(tau**2.0+sigmaNL0**2.0)
 
       phi = sigmaNL0
 

@@ -2,32 +2,41 @@
 % Please edit documentation in R/Lin11.R
 \name{Lin11Rock}
 \alias{Lin11Rock}
-\title{GMPE function for Lin et al.(2011)}
+\title{Lin et al. (2011), rock}
 \usage{
 Lin11Rock(Mag, Rrup, Prd, hwflag = 0)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 
-\item{hwflag}{hanging-wall flag, 1 for hanging-wall.}
+\item{hwflag}{Hanging-wall indicator (1 for hanging wall, 0 otherwise).}
 }
 \value{
-A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}.
 }
 \description{
-\code{Lin11Rock} returns the ground-motion prediction (rock site) with it sigma of Lin et al.(2011) GMPE.
-}
-\details{
-Lin, P.-S., C.-T. Lee, C.-T. Cheng, and C.-H. Sung (2011), Response spectral attenuation relations
-for shallow crustal earthquakes in taiwan, Engineering Geology, 121(3-4), 150-164.
-\doi{10.1016/j.enggeo.2011.04.019}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. This function uses the rock coefficients directly.
 }
 \examples{
-Lin11Rock(6, 20, 0, 0)
-Lin11Rock(7, 10, 0, 0)
+Lin11Rock(Mag = 6, Rrup = 20, Prd = 0, hwflag = 0)
 
+}
+\references{
+Lin, P.-S., C.-T. Lee, C.-T. Cheng, and C.-H. Sung (2011), Response spectral
+  attenuation relations for shallow crustal earthquakes in Taiwan, Engineering
+  Geology, 121(3-4), 150-164. \doi{10.1016/j.enggeo.2011.04.019}
+}
+\seealso{
+\code{\link{Lin11}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

@@ -2,34 +2,44 @@
 % Please edit documentation in R/Youngs97.R
 \name{Youngs97Soil}
 \alias{Youngs97Soil}
-\title{GMPE function for Youngs et al.(1997)}
+\title{Youngs et al. (1997), soil}
 \usage{
 Youngs97Soil(Mag, Rrup, Prd, ftype = 0, depth)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.075 to 4 seconds for spectral
+acceleration.}
 
-\item{ftype}{fytpe=0 for interface, ftype=1 for intraslab}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, lnY, sigma, period, specT, ftype, depth, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{lnY}, \code{sigma},
+  \code{period}, \code{specT}, \code{ftype}, \code{depth}, \code{iflag}.
 }
 \description{
-\code{Youngs97Soil} returns the ground-motion prediction (soil site) with it sigma of Youngs et al.(1997) GMPE.
-}
-\details{
-Youngs, R. R., S.-J. Chiou, W. J. Silva, and J. R. Humphrey (1997), Strong ground motion attenuation
-relationships for subduction zone earthquakes, Seismological Research Letters, 68(1), 58-73.
-\doi{10.1785/gssrl.68.1.58}
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario. This function uses the soil coefficients
+  directly.
 }
 \examples{
-Youngs97Soil(6, 20, 0, 0, 10)
-Youngs97Soil(7, 10, 0, 0, 10)
+Youngs97Soil(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, depth = 10)
 
+}
+\references{
+Youngs, R. R., S.-J. Chiou, W. J. Silva, and J. R. Humphrey (1997), Strong ground
+  motion attenuation relationships for subduction zone earthquakes, Seismological
+  Research Letters, 68(1), 58-73. \doi{10.1785/gssrl.68.1.58}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

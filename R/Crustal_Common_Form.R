@@ -1,727 +1,485 @@
-#' GMPE function for Crustal Common form 001 (2017)
+#' Crustal common form 001
 #'
-#' \code{Cru.Com.001} returns the ground-motion prediction with it sigma of Crustal Common form 001 GMPE.
+#' Estimate ground motion and log standard deviation for one crustal earthquake
+#'   scenario. Each numbered function evaluates a separate coefficient set with
+#'   fixed sigma of 0.65. No logic-tree weights are applied. Positive coefficient
+#'   periods are 0.01, 0.2 and 2 s.
 #'
-#'Crustal Common form 001
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Rjb Joyner-Boore distance to the surface projection of the rupture (km).
+#' @param Ztor Depth to the top of the rupture (km).
+#' @param ftype Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+#'   -0.5 and 0.5 follow the native model conventions.
+#' @param Dip Fault dip in degrees, greater than 0 and at most 90.
 #' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
+#' @param Rx Signed horizontal distance perpendicular to the top edge of the rupture
+#'   (km).
+#' @param hwflag Hanging-wall indicator (1 for hanging wall, 0 otherwise).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 2 seconds for spectral
+#'   acceleration.
 #'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{Rjb}, \code{Ztor},
+#'   \code{ftype}, \code{dip}, \code{rupwidth}, \code{Rx}, \code{hwflag},
+#'   \code{specT}, \code{lnY}, \code{sigma}, \code{iflag}.
+#'
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common001}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' Cru.Com.001(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.001(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.001(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.001 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common001 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.001", environment())
   retvals <- .Fortran("S04_Crustal_Common001", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-
-#' GMPE function for Crustal Common form 002 (2017)
+#' Crustal common form 002
 #'
-#' \code{Cru.Com.002} returns the ground-motion prediction with it sigma of Crustal Common form 002 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 002
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common002}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.002(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.002(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.002(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.002 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common002 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.002", environment())
   retvals <- .Fortran("S04_Crustal_Common002", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-#' GMPE function for Crustal Common form 003 (2017)
+#' Crustal common form 003
 #'
-#' \code{Cru.Com.003} returns the ground-motion prediction with it sigma of Crustal Common form 003 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 003
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common003}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.003(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.003(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.003(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.003 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common003 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.003", environment())
   retvals <- .Fortran("S04_Crustal_Common003", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 004 (2017)
+#' Crustal common form 004
 #'
-#' \code{Cru.Com.004} returns the ground-motion prediction with it sigma of Crustal Common form 004 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 004
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common004}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.004(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.004(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.004(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.004 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common004 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.004", environment())
   retvals <- .Fortran("S04_Crustal_Common004", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 005 (2017)
+#' Crustal common form 005
 #'
-#' \code{Cru.Com.005} returns the ground-motion prediction with it sigma of Crustal Common form 005 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 005
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common005}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.005(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.005(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.005(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.005 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common005 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.005", environment())
   retvals <- .Fortran("S04_Crustal_Common005", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 006 (2017)
+#' Crustal common form 006
 #'
-#' \code{Cru.Com.006} returns the ground-motion prediction with it sigma of Crustal Common form 006 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 006
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common006}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.006(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.006(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.006(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.006 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common006 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.006", environment())
   retvals <- .Fortran("S04_Crustal_Common006", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-#' GMPE function for Crustal Common form 007 (2017)
+#' Crustal common form 007
 #'
-#' \code{Cru.Com.007} returns the ground-motion prediction with it sigma of Crustal Common form 007 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 007
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common007}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.007(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.007(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.007(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.007 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common007 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.007", environment())
   retvals <- .Fortran("S04_Crustal_Common007", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 008 (2017)
+#' Crustal common form 008
 #'
-#' \code{Cru.Com.008} returns the ground-motion prediction with it sigma of Crustal Common form 008 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 008
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common008}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.008(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.008(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.008(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.008 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common008 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.008", environment())
   retvals <- .Fortran("S04_Crustal_Common008", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 009 (2017)
+#' Crustal common form 009
 #'
-#' \code{Cru.Com.009} returns the ground-motion prediction with it sigma of Crustal Common form 009 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 009
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common009}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.009(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.009(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.009(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.009 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common009 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.009", environment())
   retvals <- .Fortran("S04_Crustal_Common009", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 010 (2017)
+#' Crustal common form 010
 #'
-#' \code{Cru.Com.010} returns the ground-motion prediction with it sigma of Crustal Common form 010 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 010
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common010}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.010(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.010(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.010(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.010 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common010 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.010", environment())
   retvals <- .Fortran("S04_Crustal_Common010", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 011 (2017)
+#' Crustal common form 011
 #'
-#' \code{Cru.Com.011} returns the ground-motion prediction with it sigma of Crustal Common form 011 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 011
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common011}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.011(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.011(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.011(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.011 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common011 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.011", environment())
   retvals <- .Fortran("S04_Crustal_Common011", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 012 (2017)
+#' Crustal common form 012
 #'
-#' \code{Cru.Com.012} returns the ground-motion prediction with it sigma of Crustal Common form 012 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 012
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common012}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.012(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.012(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.012(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.012 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common012 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.012", environment())
   retvals <- .Fortran("S04_Crustal_Common012", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 013 (2017)
+#' Crustal common form 013
 #'
-#' \code{Cru.Com.013} returns the ground-motion prediction with it sigma of Crustal Common form 013 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 013
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common013}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.013(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.013(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.013(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.013 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common013 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.013", environment())
   retvals <- .Fortran("S04_Crustal_Common013", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 014 (2017)
+#' Crustal common form 014
 #'
-#' \code{Cru.Com.014} returns the ground-motion prediction with it sigma of Crustal Common form 014 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 014
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common014}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.014(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.014(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.014(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.014 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common014 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.014", environment())
   retvals <- .Fortran("S04_Crustal_Common014", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 015 (2017)
+#' Crustal common form 015
 #'
-#' \code{Cru.Com.015} returns the ground-motion prediction with it sigma of Crustal Common form 015 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 015
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common015}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.015(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.015(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.015(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.015 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common015 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.015", environment())
   retvals <- .Fortran("S04_Crustal_Common015", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-
-#' GMPE function for Crustal Common form 016 (2017)
+#' Crustal common form 016
 #'
-#' \code{Cru.Com.016} returns the ground-motion prediction with it sigma of Crustal Common form 016 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 016
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common016}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.016(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.016(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.016(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.016 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common016 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.016", environment())
   retvals <- .Fortran("S04_Crustal_Common016", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }
 
-#' GMPE function for Crustal Common form 017 (2017)
+#' Crustal common form 017
 #'
-#' \code{Cru.Com.017} returns the ground-motion prediction with it sigma of Crustal Common form 017 GMPE.
+#' @inherit Cru.Com.001 description params return seealso
 #'
-#'Crustal Common form 017
-#'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype style of faulting.
-#' @param Dip Dip angle of the fault plane.
-#' @param rupwidth Down-dip rupture width (km).
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
-#' @param Prd Period of spectral acceleration.
-#'
-#' @return A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
-#'  hwflag, pecT, lnY, sigma, iflag.
+#' @references
+#' Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+#'   \code{S04_Crustal_Common017}. For project context see the
+#'   \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
 #'
 #' @examples
-#' Cru.Com.017(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-#' Cru.Com.017(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+#' Cru.Com.017(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+#'             rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 #'
 #' @export
 Cru.Com.017 <- function(Mag, Rrup, Rjb, Ztor, ftype=0, Dip, rupwidth, Rx, hwflag=0, Prd){
-  # Subroutine S04_Crustal_Common017 ( m, Rrup, Rjb, ztor, ftype, dip, Width, Rx, HWFlag,
-  #                                    specT, lnY, sigma, iflag )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 2)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Cru.Com.017", environment())
   retvals <- .Fortran("S04_Crustal_Common017", m=as.single(Mag), Rrup=as.single(Rrup), Rjb=as.single(Rjb),
                       ztor=as.single(Ztor), ftype=as.single(ftype), dip=as.single(Dip), Width=as.single(rupwidth),
                       Rx=as.single(Rx), HWFlag=as.integer(hwflag), specT=as.single(Prd),
-                      lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0))
+                      lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0))
 
   names(retvals) <- c("mag", "Rrup", "Rjb", "Ztor", "ftype", "dip", "rupwidth", "Rx", "hwflag",
                       "specT", "lnY", "sigma", "iflag")
 
-  return(retvals)
+  check_result(retvals)
 }

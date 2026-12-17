@@ -2,30 +2,40 @@
 % Please edit documentation in R/Arroyo10.R
 \name{Arroyo2010}
 \alias{Arroyo2010}
-\title{GMPE function for  Arroyo et al. (2010)}
+\title{Arroyo et al. (2010)}
 \usage{
 Arroyo2010(Mag, Rrup, Prd)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.04 to 5 seconds for spectral
+acceleration.}
 }
 \value{
-A list will be return, including mag, Rrup, lnY, specT, iflag, period, phi1, tau1, sigma.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{lnY}, \code{specT},
+  \code{iflag}, \code{period}, \code{phi}, \code{tau}, \code{sigma}.
 }
 \description{
-\code{Arroyo2010} returns the ground-motion prediction with it sigma of Arroyo et al. (2010) GMPE.
-}
-\details{
-Arroyo, D. Garcia, M. Ordaz, M. A. Mora, and S. K. Singh. Strong ground-motion relations for Mexican
-interplate earthquakes. Journal of Seismology, 14(4):769-785, Oct 2010.
-\url{https://link.springer.com/article/10.1007/s10950-010-9200-0}
+Estimate ground motion and log standard deviation for one subduction interface
+  earthquake scenario.
 }
 \examples{
-Arroyo2010(6, 20, 0)
-Arroyo2010(7, 10, 0)
+Arroyo2010(Mag = 6, Rrup = 20, Prd = 0)
 
+}
+\references{
+Arroyo, D., Garcia, D., Ordaz, M., Mora, M. A., and Singh, S. K. (2010). Strong
+  ground-motion relations for Mexican interplate earthquakes. Journal of
+  Seismology, 14, 769-785. \doi{10.1007/s10950-010-9200-0}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

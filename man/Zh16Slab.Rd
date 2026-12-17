@@ -2,35 +2,46 @@
 % Please edit documentation in R/Zh16Slab.R
 \name{Zh16Slab}
 \alias{Zh16Slab}
-\title{GMPE function for Zhao et al.(2016)}
+\title{Zhao et al. (2016), slab}
 \usage{
 Zh16Slab(Mag, Rrup, sclass = 1, Prd = 0, depth = 10)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{sclass}{site condition, 0 for Hard Rock, 1 for SC I, 2 for SC II, 3 for SC III, 4 for SC IV.}
+\item{sclass}{Site class code (0 hard rock, 1 SC I, 2 SC II, 3 SC III, 4 SC IV).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 
-\item{depth}{focal depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, ftype, lnY, sigma, sclass, specT, attenName, period, iflag, sourcetype, depth, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{lnY}, \code{sigma},
+  \code{sclass}, \code{specT}, \code{period}, \code{iflag}, \code{depth},
+  \code{phi}, \code{tau}.
 }
 \description{
-\code{Zh06Slab} returns the ground-motion prediction with it sigma of Zhao et al.(2016) GMPE.
-}
-\details{
-Zhao, J. et al. (2016),Ground-Motion Prediction Equations for Subduction Slab Earthquakes in
-Japan Using Site Class and Simple Geometric Attenuation Functions,
-Bulletin of the Seismological Society of America, 106(4), 1535-1551.
-\doi{10.1785/0120150056}
+Estimate ground motion and log standard deviation for one intraslab earthquake
+  scenario.
 }
 \examples{
-Zh16Slab(6, 20, 1.0, 0, 10)
-Zh16Slab(7, 10, 1.0, 0, 10)
+Zh16Slab(Mag = 6, Rrup = 20, sclass = 1, Prd = 0, depth = 10)
 
+}
+\references{
+Zhao, J. et al. (2016), Ground-Motion Prediction Equations for Subduction Slab
+  Earthquakes in Japan Using Site Class and Simple Geometric Attenuation
+  Functions, Bulletin of the Seismological Society of America, 106(4), 1535-1551.
+  \doi{10.1785/0120150056}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

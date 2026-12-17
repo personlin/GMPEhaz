@@ -2,45 +2,58 @@
 % Please edit documentation in R/Camp03H.R
 \name{Camp03H}
 \alias{Camp03H}
-\title{GMPE function for Campbell and Bozorgnia(2003)}
+\title{Campbell and Bozorgnia (2003), horizontal}
 \usage{
 Camp03H(Mag, Rjb, Rseis, Prd, Svfs, Ssr, Sfr, Frv, Fth, hwflag = 0)
 }
 \arguments{
-\item{Mag}{Earthquake local magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rjb}{Rupture distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Rseis}{Seismogenic distance(km)}
+\item{Rseis}{Distance to the seismogenic part of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.05 to 4 seconds for spectral
+acceleration.}
 
-\item{Svfs}{Svfs}
+\item{Svfs}{Very firm soil indicator (0 or 1).}
 
-\item{Ssr}{Ssr}
+\item{Ssr}{Soft rock indicator (0 or 1).}
 
-\item{Sfr}{Sfr}
+\item{Sfr}{Firm rock indicator (0 or 1).}
 
-\item{Frv}{Frv}
+\item{Frv}{Reverse fault indicator (0 or 1).}
 
-\item{Fth}{Fth}
+\item{Fth}{Thrust fault indicator (0 or 1).}
 
-\item{hwflag}{hanging-wall flag, 1 for hanging-wall.}
+\item{hwflag}{Hanging-wall indicator (1 for hanging wall, 0 otherwise).}
 }
 \value{
-A list will be return, including mag, Rseis, Rjb, lnY, sigma, specT, period, Svfs, Ssr, Sfr, Frv, Fth, hwflag, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rseis}, \code{Rjb}, \code{lnY},
+  \code{sigma}, \code{specT}, \code{period}, \code{Svfs}, \code{Ssr}, \code{Sfr},
+  \code{Frv}, \code{Fth}, \code{hwflag}, \code{iflag}.
 }
 \description{
-\code{Camp03H} returns the ground-motion prediction with it sigma of Campbell and Bozorgnia(2003) GMPE.
-}
-\details{
-Campbell, Kenneth W. and Bozorgnia, Yousef (2003), Updated Near-Source Ground-Motion (Attenuation)
-Relations for the Horizontal and Vertical Components of Peak Ground Acceleration and
-Acceleration Response Spectra, Bulletin of the Seismological Society of America, 93(1), 314-331.
-\doi{10.1785/0120020029}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. Select at most one site indicator and one fault indicator. Pass zeros
+  for the reference categories.
 }
 \examples{
-Camp03H(6, 20, 20, 0, 0, 0, 0, 0, 0)
-Camp03H(7, 10, 20, 0, 0, 0, 0, 0, 0)
+Camp03H(Mag = 6, Rjb = 20, Rseis = 20, Prd = 0, Svfs = 0, Ssr = 0, Sfr = 0,
+        Frv = 0, Fth = 0)
 
+}
+\references{
+Campbell, Kenneth W. and Bozorgnia, Yousef (2003), Updated Near-Source
+  Ground-Motion (Attenuation) Relations for the Horizontal and Vertical
+  Components of Peak Ground Acceleration and Acceleration Response Spectra,
+  Bulletin of the Seismological Society of America, 93(1), 314-331.
+  \doi{10.1785/0120020029}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

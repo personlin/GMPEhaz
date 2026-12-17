@@ -1,36 +1,39 @@
-#' GMPE function for Lin (2009)
+#' Lin (2009)
 #'
-#' \code{Lin09} returns the ground-motion prediction with it sigma of Lin (2009) GMPE.
+#' Estimate ground motion and log standard deviation for one crustal earthquake
+#'   scenario.
 #'
-#'Lin, P.-S. (2009). Ground-motion attenuation relationship and path-effect
-#'study using Taiwan data set, Ph.D. Thesis, Nation Central University, Taiwan (in Chinese).
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+#'   acceleration.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
+#' @param ftype Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+#'   -0.5 and 0.5 follow the native model conventions.
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Prd Period of spectral acceleration.
-#' @param Vs30 Vs30(m/s)
-#' @param ftype style of faulting.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{Vs30}, \code{iflag}, \code{ftype}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, Vs30, iflag.
+#' @references
+#' Lin, P.-S. (2009). Ground-motion attenuation relationship and path-effect study
+#'   using Taiwan data set, Ph.D. Thesis, National Central University, Taiwan (in
+#'   Chinese).
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' Lin09(6, 20, 0, 760, 0)
-#' Lin09(7, 10, 0, 760, 0)
+#' Lin09(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760, ftype = 0)
 #'
 #' @export
 Lin09 <- function(Mag, Rrup, Prd, Vs30=760, ftype){
-#      subroutine Lin2009(mag, rupDist, specT, period1, lnY, sigma, vs, iflag, ftype)
-#     fType     Mechanism                      Rake
-#     ------------------------------------------------------
-#      -1       Normal                   -120 < Rake < -60.0
-#     1, 0.5    Reverse and Rev/Obl        30 < Rake < 150.0
-#     0,-0.5    Strike-Slip and NMl/Obl        Otherwise
-  if (Prd != 0 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Lin09", environment())
   retvals <- .Fortran("Lin2009", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                      period1=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1),
-                      vs=as.single(Vs30), iflag=as.integer(1), ftype=as.single(ftype))
+                      period1=as.single(0), lnY=as.single(0.1), sigma=as.single(0),
+                      vs=as.single(Vs30), iflag=as.integer(0), ftype=as.single(ftype))
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "Vs30", "iflag", "ftype")
-  return(retvals)
+  check_result(retvals)
 }

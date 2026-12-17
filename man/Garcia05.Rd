@@ -2,32 +2,42 @@
 % Please edit documentation in R/Garcia05.R
 \name{Garcia05}
 \alias{Garcia05}
-\title{GMPE function for Garcia et al.(2005)}
+\title{Garcia et al. (2005)}
 \usage{
 Garcia05(Mag, Rrup, Prd, depth)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.04 to 5 seconds for spectral
+acceleration.}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, depth.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{depth}.
 }
 \description{
-\code{Garcia05} returns the ground-motion prediction with it sigma of Garcia et al.(2005) GMPE.
-}
-\details{
-Garcia, D., Singh, S. K., Herraiz, M., Ordaz, M., &Pacheco, J. F. (2005). Inslab Earthquakes of Central
-Mexico: Peak Ground-Motion Parameters and Response Spectra. Bulletin of the Seismological Society of America,
-95(6), 2272-2282.
+Estimate ground motion and log standard deviation for one intraslab earthquake
+  scenario.
 }
 \examples{
-Garcia05(6, 20, 0, 35)
-Garcia05(7, 10, 0, 60)
+Garcia05(Mag = 6, Rrup = 20, Prd = 0, depth = 35)
 
+}
+\references{
+Garcia, D., Singh, S. K., Herraiz, M., Ordaz, M., and Pacheco, J. F. (2005).
+  Inslab Earthquakes of Central Mexico: Peak Ground-Motion Parameters and
+  Response Spectra. Bulletin of the Seismological Society of America, 95(6),
+  2272-2282. \doi{10.1785/0120050072}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

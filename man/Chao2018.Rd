@@ -2,7 +2,7 @@
 % Please edit documentation in R/Chao2018.R
 \name{Chao2018}
 \alias{Chao2018}
-\title{GMPE function for Chao et al.(2018)}
+\title{Chao et al. (2018), Taiwan}
 \usage{
 Chao2018(
   Mag,
@@ -18,38 +18,56 @@ Chao2018(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration. The special code -2 selects PGV.}
 
-\item{ftype}{style of faulting, -1 for Normal, 0 for Strike-Slip, 1 for Reverse for sourcetype = 0.
-0 for interface, 1 for intraslab for soucetype = 1.}
+\item{ftype}{For crustal events use -1 normal, 0 strike-slip or 1 reverse. For
+subduction use 0 interface or 1 intraslab.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{Vs30_class}{Vs30 data class, 0 for estimated, 1 for measured.}
+\item{Vs30_class}{Use 1 for a measured Vs30 and 0 for an estimated value.}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon. Must be
+positive.}
 
-\item{sourcetype}{source type, 0 for crustal, 1 for Subduction.}
+\item{sourcetype}{Source setting (0 crustal, 1 subduction).}
 
-\item{msasflag}{Mainshock and Aftershocks flag, 0 = Mainshocks, 1 = Aftershocks.}
+\item{msasflag}{Use 0 for a mainshock and 1 for an aftershock.}
 }
 \value{
-A list will be return, including mag, Rrup, ftype, lnY, sigma, sclass, specT, attenName, period, iflag, sourcetype, depth, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. Negative codes return
+  native values. Do not apply the acceleration conversion to them. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{ftype}, \code{lnY},
+  \code{sigma}, \code{specT}, \code{Vs30}, \code{Ztor}, \code{Z10},
+  \code{Vs30_class}, \code{period}, \code{iflag}, \code{sourcetype}, \code{phi},
+  \code{tau}, \code{msasflag}.
 }
 \description{
-\code{Chao2018} returns the ground-motion prediction with it sigma of Chao et al.(2018) GMPE.
-}
-\details{
-Chao et al.(2018)
+Estimate ground motion and log standard deviation for one crustal, interface
+  or intraslab earthquake scenario. The year identifies the bundled
+  implementation. The related 2020 publication may use different coefficients.
 }
 \examples{
-Chao2018(6, 20, 0, 0, 760, 0, 0, 0, 0)
-Chao2018(7, 10, 0, 0, 760, 0, 0, 0, 0)
+Chao2018(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, Vs30 = 760,
+         Vs30_class = 0, Ztor = 0, Z1.0 = 0.05, sourcetype = 0)
 
+}
+\references{
+Chao, S.-H., Chiou, B., Hsu, C.-C., and Lin, P.-S. (2020). A horizontal
+  ground-motion model for crustal and subduction earthquakes in Taiwan.
+  Earthquake Spectra. \doi{10.1177/8755293019891711}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

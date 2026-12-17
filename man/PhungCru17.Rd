@@ -2,7 +2,7 @@
 % Please edit documentation in R/PhungCru17.R
 \name{PhungCru17}
 \alias{PhungCru17}
-\title{GMPE function for Phung et al.(2017)}
+\title{Phung et al. (2017), crustal}
 \usage{
 PhungCru17(
   Mag,
@@ -19,40 +19,56 @@ PhungCru17(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{Dip}{Dip angle of the fault plane.}
+\item{Dip}{Fault dip in degrees, greater than 0 and at most 90.}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon.}
 
-\item{Vs30_class}{1 measured, 0 estimated.}
+\item{Vs30_class}{Use 1 for a measured Vs30 and 0 for an estimated value.}
 
-\item{msasflag}{Mainshock and Aftershocks flag, 0 = Mainshocks, 1 = Aftershocks.}
+\item{msasflag}{Legacy flag (0 or 1), returned but unused by this routine.}
 
-\item{regionflag}{0 Global, 1 Taiwan}
+\item{regionflag}{0 Global, 1 Taiwan.}
 }
 \value{
-A list will be return, including m, Rrup, specT, period2, lnY, sigma, iflag,
-   vs, Delta, DTor, Ftype, depthvs10, vs30_class, regionflag, msasflag, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{dip}, \code{Ztor},
+  \code{ftype}, \code{Z1.0}, \code{vs30_class}, \code{regionflag},
+  \code{msasflag}, \code{phi}, \code{tau}.
 }
 \description{
-\code{PhungCru17} returns the ground-motion prediction with it sigma of Phung et al.(2017) GMPE.
-}
-\details{
-Phung et al.(2017) Crustal GMPE
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. The year identifies the bundled implementation. The related 2020
+  publication may use different coefficients.
 }
 \examples{
-PhungCru17(6, 20, 0, 760, 90, 0, 0, 0.5, 1, 0,  1)
-PhungCru17(7, 20, 0, 760, 90, 0, 0, 0.5, 1, 0,  1)
+PhungCru17(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760, Dip = 90, Ztor = 0,
+           ftype = 0, Z1.0 = 0.5, Vs30_class = 1, msasflag = 0,
+           regionflag = 1)
 
+}
+\references{
+Phung, V.-B., et al. (2020). Ground motion prediction equation for crustal
+  earthquakes in Taiwan. Earthquake Spectra. \doi{10.1177/8755293020919415}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

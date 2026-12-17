@@ -641,8 +641,8 @@ c ----------------------------------------------------------------------
       real vLinT, b_soilT, sumgm, Ftype, tau, period1
       integer count1, count2, iflag
       real n, c, c4, c1, faba, R, testmag, VsStar, depth, specT
-      real c1p, adjust_inter(MAXPER), adjust_slab(MAXPER)
-      real adjust_slabT, adjust_interT, gm1, gm2, gm3, gm4, gm5
+      real c1p
+      real gm1, gm2, gm3, gm4
       real slabDC1(MAXPER), slabDC1T
       real deltaC1(MAXPER), deltaC1T, slab1
 
@@ -743,8 +743,6 @@ C First check for the PGA case
          a15T = a15(i1)
          a16T = a16(i1)
          a45T = a45(i1)
-         adjust_slabT = adjust_slab(i1)
-         adjust_interT = adjust_inter(i1)
          slabDC1T = slabDC1(i1) + 0.05
          b_soilT = b_soil(i1)
          vLinT   = vLin(i1)
@@ -814,10 +812,6 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,a45T,iflag)
             call S24_interp (period(count1),period(count2),a4(count1),a4(count2),
      +                   specT,a4T,iflag)
-            call S24_interp (period(count1),period(count2),adjust_slab(count1),adjust_slab(count2),
-     +                   specT,adjust_slabT,iflag)
-            call S24_interp (period(count1),period(count2),adjust_inter(count1),adjust_inter(count2),
-     +                   specT,adjust_interT,iflag)
             call S24_interp (period(count1),period(count2),slabDC1(count1),slabDC1(count2),
      +                   specT,slabDC1T,iflag)
             call S24_interp (period(count1),period(count2),deltaC1(count1),deltaC1(count2),
@@ -900,9 +894,9 @@ C     Set sigma values to return
       tau = sigtT
 
 c     Set SA to return
-      lnSa = gm1 + gm2 + gm3 + gm4 + gm5
+C     The Cascadia adjustment is absent from this regional model.
+      lnSa = gm1 + gm2 + gm3 + gm4
 
-c      write (*,'( 10f10.4)') specT, vs30, gm1, gm2, gm3, gm4, gm5, exp(lnSA-gm5), lnSA, exp(lnSA)
 c      if (specT .gt. 8. ) then
 c        pause
 c      endif
@@ -929,8 +923,8 @@ c ----------------------------------------------------------------------
       real vLinT, b_soilT, sumgm, Ftype, tau, period1
       integer count1, count2, iflag
       real n, c, c4, c1, faba, R, testmag, VsStar, depth, specT
-      real c1p, adjust_inter(MAXPER), adjust_slab(MAXPER)
-      real adjust_slabT, adjust_interT, gm1, gm2, gm3, gm4, gm5
+      real c1p
+      real gm1, gm2, gm3, gm4
       real slabDC1(MAXPER), slabDC1T
       real deltaC1(MAXPER), deltaC1T, slab1
 
@@ -1027,8 +1021,6 @@ C First check for the PGA case
          a15T = a15(i1)
          a16T = a16(i1)
          a45T = a45(i1)
-         adjust_slabT = adjust_slab(i1)
-         adjust_interT = adjust_inter(i1)
          slabDC1T = slabDC1(i1)
          b_soilT = b_soil(i1)
          vLinT   = vLin(i1)
@@ -1098,10 +1090,6 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,a45T,iflag)
             call S24_interp (period(count1),period(count2),a4(count1),a4(count2),
      +                   specT,a4T,iflag)
-            call S24_interp (period(count1),period(count2),adjust_slab(count1),adjust_slab(count2),
-     +                   specT,adjust_slabT,iflag)
-            call S24_interp (period(count1),period(count2),adjust_inter(count1),adjust_inter(count2),
-     +                   specT,adjust_interT,iflag)
             call S24_interp (period(count1),period(count2),slabDC1(count1),slabDC1(count2),
      +                   specT,slabDC1T,iflag)
             call S24_interp (period(count1),period(count2),deltaC1(count1),deltaC1(count2),
@@ -1185,9 +1173,9 @@ C     Set sigma values to return
       tau = sigtT
 
 c     Set SA to return
-      lnSa = gm1 + gm2 + gm3 + gm4 + gm5
+C     The Cascadia adjustment is absent from this regional model.
+      lnSa = gm1 + gm2 + gm3 + gm4
 
-c      write (*,'( 10f10.4)') specT, vs30, gm1, gm2, gm3, gm4, gm5, exp(lnSA-gm5), lnSA, exp(lnSA)
 c      if (specT .gt. 8. ) then
 c        pause
 c      endif
@@ -1215,8 +1203,8 @@ c ------------------------------------------------------------------
       real vLinT, b_soilT, sumgm, Ftype, tau, period1
       integer count1, count2, iflag
       real n, c, c4, c1, faba, R, testmag, VsStar, depth, specT
-      real c1p, adjust_inter(MAXPER), adjust_slab(MAXPER)
-      real adjust_slabT, adjust_interT, gm1, gm2, gm3, gm4, gm5
+      real c1p
+      real gm1, gm2, gm3, gm4
       real slabDC1(MAXPER), slabDC1T
       real deltaC1(MAXPER), deltaC1T, slab1
 
@@ -1469,9 +1457,9 @@ C     Set sigma values to return
       tau = sigtT
 
 c     Set SA to return
-      lnSa = gm1 + gm2 + gm3 + gm4 + gm5
+C     The Cascadia adjustment is absent from this regional model.
+      lnSa = gm1 + gm2 + gm3 + gm4
 
-c      write (*,'( 10f10.4)') specT, vs30, gm1, gm2, gm3, gm4, gm5, exp(lnSA-gm5), lnSA, exp(lnSA)
 c      if (specT .gt. 8. ) then
 c        pause
 c      endif

@@ -2,7 +2,7 @@
 % Please edit documentation in R/ASK14_tw_E03.R
 \name{ASK14.tw.E03}
 \alias{ASK14.tw.E03}
-\title{GMPE function for Abrahamson et al.(2014) NGA-West2 model}
+\title{Abrahamson, Silva and Kamai (2014), Taiwan E03}
 \usage{
 ASK14.tw.E03(
   Mag,
@@ -24,53 +24,73 @@ ASK14.tw.E03(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+acceleration.}
 
-\item{Dip}{Dip angle of the fault plane.}
+\item{Dip}{Fault dip in degrees, greater than 0 and at most 90.}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
 \item{rupwidth}{Down-dip rupture width (km).}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{hwflag}{hanging-wall flag, 1 for hanging-wall.}
+\item{hwflag}{Hanging-wall indicator (1 for hanging wall, 0 otherwise).}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{Vs30_class}{1 measured, 0 estimated.}
+\item{Vs30_class}{Use 1 for a measured Vs30 and 0 for an estimated value.}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon.}
 
-\item{Rx}{Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.}
+\item{Rx}{Signed horizontal distance perpendicular to the top edge of the rupture
+(km).}
 
-\item{Ry0}{Horizontal distance(km) off the end of the rupture measured parallel to strike.}
+\item{Ry0}{Horizontal distance beyond the end of the rupture, parallel to strike
+(km).}
 
-\item{regionflag}{Regional attenuation flag, 0 = Global, 1 = Taiwan, 2 = China, 3 = Japan.}
+\item{regionflag}{Regional attenuation flag, 0 = Global, 1 = Taiwan, 2 = China, 3
+= Japan.}
 
-\item{msasflag}{Mainshock and Aftershocks flag, 0 = Mainshocks, 1 = Aftershocks.}
+\item{msasflag}{Legacy flag (0 or 1). The HAZ routine fixes CRjb at 999.9 km,
+so the aftershock correction is zero for both settings.}
 }
 \value{
-A list will be return, including mag, dip, ftype, rupwidth, Rrup, Rjb, Vs30, hwflag,
-lnY, sigma, specT, period, Ztor, iflag, vs30_class, z10, Rx, Ry0, regionflag, msasflag, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{dip}, \code{ftype}, \code{rupwidth},
+  \code{Rrup}, \code{Rjb}, \code{Vs30}, \code{hwflag}, \code{lnY}, \code{sigma},
+  \code{specT}, \code{period}, \code{Ztor}, \code{iflag}, \code{vs30_class},
+  \code{Z1.0}, \code{Rx}, \code{Ry0}, \code{regionflag}, \code{msasflag},
+  \code{phi}, \code{tau}.
 }
 \description{
-\code{ASK14.tw.E03} returns the ground-motion prediction with it sigma of Abrahamson et al.(2014) GMPE
-adjusted to Taiwan.
-}
-\details{
-Abrahamson, N. A., W. J. Silva, and R. Kamai (2014), Summary of the ASK14 ground motion relation
-for active crustal regions, Earthquake Spectra, 30(3), 1025-1055.
-\doi{10.1193/070913EQS198M}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. The suffix identifies a Taiwan coefficient set. The cited paper
+  describes the parent model.
 }
 \examples{
-ASK14.tw.E03(6, 20, 20, 0, 90, 0, 10, 760, 0, 0, 1, 0.5, 20, 10, 0, 0)
-ASK14.tw.E03(7, 20, 20, 0, 90, 0, 10, 760, 0, 0, 1, 0.5, 20, 10, 0, 0)
+ASK14.tw.E03(Mag = 6, Rrup = 20, Rjb = 20, Prd = 0, Dip = 90, ftype = 0,
+             rupwidth = 10, Vs30 = 760, hwflag = 0, Ztor = 0,
+             Vs30_class = 1, Z1.0 = 0.5, Rx = 20, Ry0 = 10, regionflag = 0,
+             msasflag = 0)
 
+}
+\references{
+Abrahamson, N. A., W. J. Silva, and R. Kamai (2014), Summary of the ASK14 ground
+  motion relation for active crustal regions, Earthquake Spectra, 30(3),
+  1025-1055. \doi{10.1193/070913EQS198M}
+}
+\seealso{
+\code{\link{ASK14}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

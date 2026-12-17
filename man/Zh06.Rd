@@ -2,39 +2,51 @@
 % Please edit documentation in R/Zh06.R
 \name{Zh06}
 \alias{Zh06}
-\title{GMPE function for Zhao et al.(2006)}
+\title{Zhao et al. (2006)}
 \usage{
 Zh06(Mag, Rrup, ftype = 0, sclass = 1, Prd = 0, sourceclass = 0, depth = 10)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{sclass}{site condition.}
+\item{sclass}{Site class code (0 hard rock, 1 SC I, 2 SC II, 3 SC III, 4 SC IV).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 
-\item{sourceclass}{source type, 0 for crustal, 1 for subduction interface, 2 for subduction intraslab.}
+\item{sourceclass}{0 for crustal, 1 for interface or 2 for slab.}
 
-\item{depth}{focal depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, ftype, lnY, sigma, sclass, specT, attenName, period, iflag, sourcetype, depth, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{ftype}, \code{lnY},
+  \code{sigma}, \code{sclass}, \code{specT}, \code{period}, \code{iflag},
+  \code{sourcetype}, \code{depth}, \code{phi}, \code{tau}.
 }
 \description{
-\code{Zh06} returns the ground-motion prediction with it sigma of Zhao et al.(2006) GMPE.
-}
-\details{
-Zhao, J. et al. (2006), Attenuation relations of strong ground motion in japan using
-site classification based on predominant period,
-Bulletin of the Seismological Society of America, 96(3), 898-913.
-\doi{10.1785/0120050122}
+Estimate ground motion and log standard deviation for one crustal, interface
+  or intraslab earthquake scenario.
 }
 \examples{
-Zh06(6, 20, 0, 1.0, 0, 0.0, 10)
-Zh06(7, 10, 0, 1.0, 0, 0.0, 10)
+Zh06(Mag = 6, Rrup = 20, ftype = 0, sclass = 1, Prd = 0, sourceclass = 0,
+     depth = 10)
 
+}
+\references{
+Zhao, J. et al. (2006), Attenuation relations of strong ground motion in Japan
+  using site classification based on predominant period, Bulletin of the
+  Seismological Society of America, 96(3), 898-913. \doi{10.1785/0120050122}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

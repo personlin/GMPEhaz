@@ -2,31 +2,39 @@
 % Please edit documentation in R/AM09.R
 \name{AM09}
 \alias{AM09}
-\title{GMPE function for Atkinson and Macias (2009)}
+\title{Atkinson and Macias (2009)}
 \usage{
 AM09(Mag, Rrup, Prd)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+acceleration.}
 }
 \value{
-A list will be return, including mag, Rrup, lnY, sigma, specT, period, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{lnY}, \code{sigma},
+  \code{specT}, \code{period}, \code{iflag}.
 }
 \description{
-\code{AM09} returns the ground-motion prediction with it sigma of Atkinson and Macias (2009) GMPE.
-(Cascadia Subduction interface, Horizontal NEHRP B/C)
-}
-\details{
-Atkinson, G. M., and Macias, M. (2009). Predicted Ground Motions for Great Interface Earthquakes
-in the Cascadia Subduction Zone. Bulletin of the Seismological Society of America, 99(3), 1552-1578.
-\doi{10.1785/0120080147}
+Estimate ground motion and log standard deviation for one subduction interface
+  earthquake scenario.
 }
 \examples{
-AM09(6, 20, 0)
-AM09(7, 10, 0)
+AM09(Mag = 6, Rrup = 20, Prd = 0)
 
+}
+\references{
+Atkinson, G. M., and Macias, M. (2009). Predicted Ground Motions for Great
+  Interface Earthquakes in the Cascadia Subduction Zone. Bulletin of the
+  Seismological Society of America, 99(3), 1552-1578. \doi{10.1785/0120080147}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

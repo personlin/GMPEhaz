@@ -27,7 +27,7 @@ C     Last Updated: 9/16/13
       real e5(MAXPER), e6(MAXPER), mh(MAXPER), c(MAXPER), Vc(MAXPER)
       real phi2(MAXPER), phi3(MAXPER), f4(MAXPER)
       real l1(MAXPER), l2(MAXPER), t1(MAXPER), t2(MAXPER)
-      real f5(MAXPER), rjbbar(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
+      real f5(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
       real R1(MAXPER), R2(MAXPER), DC3Global(MAXPER), f6(MAXPER), f7(MAXPER)
       real Mref, Rref, Vref, f1, f3, specT
       REAL MAG, RBJF, VS, z10
@@ -37,7 +37,7 @@ C     Last Updated: 9/16/13
       real f2, flin, fBasin, phi, tau
       real c1T, c2T, c3T, hT, e0T, e1T, e2T, e3T, e4T
       real e5T, e6T, mhT, cT, VcT, phi2T, phi3T, f4T, l1T, l2T, t1T, t2T
-      real deltaz1, f5T, rjbbarT, DfrT, DfvT, R1T, R2T, DC3GlobalT
+      real deltaz1, f5T, DfrT, DfvT, R1T, R2T, DC3GlobalT
       real DC3ChinaTrkT, DC3ItalyJapanT, f6T, f7T
 
 
@@ -176,7 +176,6 @@ C First check for the PGA case (i.e., specT=0.0)
          l2T = l2(1)
          t1T = t1(1)
          t2T = t2(1)
-         rjbbarT = rjbbar(1)
          DfrT = Dfr(1)
          DfvT = Dfv(1)
          goto 1011
@@ -261,8 +260,6 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,t1T,iflag)
             call interp (period(count1),period(count2),t2(count1),t2(count2),
      +                   specT,t2T,iflag)
-            call interp (period(count1),period(count2),rjbbar(count1),rjbbar(count2),
-     +                   specT,rjbbarT,iflag)
             call interp (period(count1),period(count2),Dfr(count1),Dfr(count2),
      +                   specT,DfrT,iflag)
             call interp (period(count1),period(count2),Dfv(count1),Dfv(count2),
@@ -434,7 +431,7 @@ C     Last Updated: 9/16/13
       real e5(MAXPER), e6(MAXPER), mh(MAXPER), c(MAXPER), Vc(MAXPER)
       real phi2(MAXPER), phi3(MAXPER), f4(MAXPER)
       real l1(MAXPER), l2(MAXPER), t1(MAXPER), t2(MAXPER)
-      real f5(MAXPER), rjbbar(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
+      real f5(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
       real R1(MAXPER), R2(MAXPER), DC3Global(MAXPER), f6(MAXPER), f7(MAXPER)
 
       real Mref, Rref, Vref, f1, f3, specT
@@ -445,7 +442,7 @@ C     Last Updated: 9/16/13
       real f2, flin, fBasin, phi, tau
       real c1T, c2T, c3T, hT, e0T, e1T, e2T, e3T, e4T
       real e5T, e6T, mhT, cT, VcT, phi2T, phi3T, f4T, l1T, l2T, t1T, t2T
-      real deltaz1, f5T, rjbbarT, DfrT, DfvT, R1T, R2T, DC3GlobalT
+      real deltaz1, f5T, DfrT, DfvT, R1T, R2T, DC3GlobalT
       real DC3ChinaTrkT, DC3ItalyJapanT, f6T, f7T
 
       Data Period / 0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.075, 0.1, 0.12, 0.15, 0.17, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3, 4,
@@ -584,7 +581,6 @@ C First check for the PGA case (i.e., specT=0.0)
          l2T = l2(1)
          t1T = t1(1)
          t2T = t2(1)
-         rjbbarT = rjbbar(1)
          DfrT = Dfr(1)
          DfvT = Dfv(1)
          goto 1011
@@ -619,7 +615,6 @@ C First check for the PGA case (i.e., specT=0.0)
          l2T = l2(2)
          t1T = t1(2)
          t2T = t2(2)
-         rjbbarT = rjbbar(2)
          DfrT = Dfr(2)
          DfvT = Dfv(2)
          goto 1011
@@ -706,8 +701,6 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,t1T,iflag)
             call interp (period(count1),period(count2),t2(count1),t2(count2),
      +                   specT,t2T,iflag)
-            call interp (period(count1),period(count2),rjbbar(count1),rjbbar(count2),
-     +                   specT,rjbbarT,iflag)
             call interp (period(count1),period(count2),Dfr(count1),Dfr(count2),
      +                   specT,DfrT,iflag)
             call interp (period(count1),period(count2),Dfv(count1),Dfv(count2),

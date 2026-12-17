@@ -1,17 +1,19 @@
 Package: GMPEhaz
 Type: Package
-Title: GMPE Functions using Norman Abrahamson's HAZ Fortran Code
-Version: 0.1.13.59
+Title: Ground Motion Prediction Equations from HAZ
+Version: 0.1.14
 Authors@R: person("Person", "Lin", ,"personlin@gmail.com", role = c("aut", "cre"))
 Depends: R (>= 4.1.0)
 Imports: lattice
 SystemRequirements: GNU make
-Description: Provides a set of R wrapper functions to call GMPE (Ground Motion
-    Prediction Equation) functions from Norman Abrahamson's HAZ Fortran code.
+Description: Evaluate ground motion prediction equations implemented in
+    Norman Abrahamson's HAZ Fortran code. Calculate peak and spectral
+    acceleration, compare crustal and subduction scenarios, and explore Taiwan
+    adjustments and common functional forms. Includes a searchable model
+    catalogue, period limits, and batch prediction tools.
 License: GPL-3
 LazyData: TRUE
-RoxygenNote: 7.3.2
-Suggests: testthat,
+Suggests: testthat (>= 3.0.0),
     knitr,
     rmarkdown,
     pkgdown
@@ -20,3 +22,4 @@ URL: https://personlin.github.io/GMPEhaz/, https://github.com/personlin/GMPEhaz
 BugReports: https://github.com/personlin/GMPEhaz/issues
 VignetteBuilder: knitr
 Encoding: UTF-8
+Config/roxygen2/version: 8.0.0

@@ -407,6 +407,7 @@ c     Vs30_class = 1 for measured
       Fks17 = 0
       Frf = 0
       Fmanila = 0
+      C10flag = 0
       C11flag = 0
       C20flag = 0
       C26flag = 0

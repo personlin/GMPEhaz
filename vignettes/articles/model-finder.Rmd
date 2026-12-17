@@ -1,0 +1,76 @@
+---
+title: "Model finder"
+output: rmarkdown::html_document
+---
+
+Choose a source setting, a catalogue region and an oscillator period. Open a function name for its arguments, working example and references. A match confirms input support only. Check [model applicability and distance definitions](gmpe-functions-guide.html) before using an equation.
+
+```{r setup, include=FALSE}
+library(GMPEhaz)
+models <- GMPEhaz.model
+settings <- c("Crustal", "Interface", "Intraslab")
+regions <- sort(unique(models$region))
+```
+
+<div id="model-filters" hidden>
+<label>Model name
+<input class="form-control" id="model-name" type="search" placeholder="e.g. LL08" autocomplete="off">
+</label>
+<label>Source
+<select class="form-select" id="model-source">
+<option value="">All sources</option>
+```{r source, results='asis', echo=FALSE}
+cat(sprintf('<option>%s</option>', settings), sep = "\n")
+```
+</select>
+</label>
+<label>Region
+<select class="form-select" id="model-region">
+<option value="">All regions</option>
+```{r region, results='asis', echo=FALSE}
+cat(sprintf('<option>%s</option>', regions), sep = "\n")
+```
+</select>
+</label>
+<label>Period (s)
+<input class="form-control" id="model-period" type="number" min="0" step="any" placeholder="0 for PGA">
+</label>
+<div class="gm-status">
+<output id="model-count" aria-live="polite"></output>
+<button class="btn btn-sm btn-outline-primary" id="model-reset" type="button">Clear filters</button>
+</div>
+</div>
+
+```{r catalogue, echo=FALSE, results='asis'}
+cat('<div class="gm-scroll" role="region" aria-label="Matching models" tabindex="0">',
+    '<table id="gm-models" class="table">',
+    '<thead><tr><th>Function</th><th>Source</th><th>Region</th>',
+    '<th>Sa (s)</th><th>Peak measures</th></tr></thead><tbody>\n')
+for (i in order(models$name)) {
+  m <- models[i, ]
+  src <- settings[c(m$crustal, m$subduction_interface, m$subduction_intraslab) == 1]
+  range <- if (is.na(m$period.min)) "—" else paste0(m$period.min, "–", m$period.max)
+  peak <- if (is.na(m$special.period)) "PGA" else
+    sprintf("PGA, %s (%s)", m$special.measure, m$special.period)
+  cat(sprintf(paste0('<tr data-min="%s" data-max="%s" data-pga="%s">',
+                     '<th scope="row"><a href="../reference/%s.html">%s</a></th>',
+                     '<td>%s</td><td>%s</td><td%s>%s</td><td>%s</td></tr>\n'),
+              m$period.min, m$period.max, m$PGA, m$name, m$name,
+              paste(src, collapse = ", "), m$region,
+              if (is.na(m$period.min)) " data-pga-only" else "", range, peak))
+}
+cat('</tbody></table></div>\n')
+```
+
+## Read the table
+
+Positive periods select spectral acceleration (Sa). Enter 0 for peak ground acceleration (PGA). `Loh96()` only estimates PGA and has no `Prd` argument. Negative numbers in the last column are special codes for the named measure. Their meanings vary by equation. The period filter accepts only nonnegative values.
+
+The [catalogue](../reference/GMPEhaz.model.html) includes related regional variants and site selectors. For example, `LL08()` chooses between `LL08Rock()` and `LL08Soil()`. In R, use the same data to identify Taiwan interface models that accept a 1 s oscillator period.
+
+```{r subset, eval=FALSE}
+library(GMPEhaz)
+subset(GMPEhaz.model, Taiwan == 1 & subduction_interface == 1 &
+         period.min <= 1 & period.max >= 1,
+       select = c(name, region, period.min, period.max))
+```

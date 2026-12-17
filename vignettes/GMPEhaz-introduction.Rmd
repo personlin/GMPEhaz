@@ -1,166 +1,116 @@
 ---
-title: "Introduction to GMPEhaz Package"
-author: "Person Lin"
-date: "`r Sys.Date()`"
+title: "From one earthquake to a response spectrum"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Introduction to GMPEhaz Package}
+  %\VignetteIndexEntry{From one earthquake to a response spectrum}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  warning = FALSE,
-  message = FALSE
-)
-```
-
-```{r setup}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2,
+                      fig.retina = 2)
 library(GMPEhaz)
 ```
 
-# Introduction to GMPEhaz Package
+Start with a single site, change one input, then calculate an entire spectrum.
+Each example runs against the compiled routines when this article is built.
 
-GMPEhaz is an R package specialized for seismic hazard analysis, providing R language interfaces for various Ground Motion Prediction Equations (GMPEs). This package wraps the GMPE functions from Norman Abrahamson's HAZ Fortran code, offering convenient tools for earthquake engineering researchers and practitioners.
+## One event, one site
 
-## Key Features
+Consider a magnitude 6 interface earthquake in northeastern Taiwan. Use the
+rock branch of [Lin and Lee (2008)](https://doi.org/10.1785/0120060002).
+For this example the hypocentre lies 10 km below the surface and 20 km from
+the site. In this family, the argument called `Rrup` passes its value straight
+into the distance term. We supply the hypocentral distance in equation 10.
+See also the [OpenQuake implementation](https://docs.openquake.org/oq-engine/latest/manual/_modules/openquake/hazardlib/gsim/lin_lee_2008.html).
 
-- **Rich GMPE Models**: Supports over 70 different ground motion prediction equations
-- **International Standard Models**: Includes NGA-West2 series models (ASK14, BSSA14, CB14, CY14, etc.)
-- **Regional-specific Models**: Provides Taiwan-specific adjustment models
-- **Multiple Earthquake Types**: Supports crustal and subduction zone earthquakes
-- **Vectorized Computation**: Supports batch calculations for multiple scenarios or periods
-
-## Quick Start
-
-### Basic Usage Example
-
-```{r}
-# Calculate PGA using BSSA14 model
-result <- BSSA14(Mag=6.5, Rjb=20, Prd=0, Vs30=760, ftype=0, Z1.0=0.5, regionflag=0, basinflag=0)
-
-# Display results
-cat("Magnitude:", result$mag, "\n")
-cat("Distance:", result$Rjb, "km\n")
-cat("Log PGA:", round(result$lnY, 3), "\n")
-cat("PGA(g):", round(exp(result$lnY)/ exp(6.89), 3), "\n")
-cat("Standard deviation:", round(result$sigma, 3), "\n")
+```{r pga}
+library(GMPEhaz)
+rock <- LL08Rock(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0)
+rock[c("lnY", "sigma")]
+median_g <- exp(rock$lnY - 6.89)
+round(median_g, 4)
 ```
 
-## Package Data
+The median peak ground acceleration (PGA) is about **0.0947 g**. The number
+6.89 reverses the logarithmic offset used in HAZ. Keep it when reproducing
+package results. The value `sigma` describes spread on the log scale.
 
-### Available Periods
+## A conditional range
 
-```{r}
-# View standard periods for NGA-West models
-head(periods.T, 10)
+Under a lognormal residual assumption, adding and subtracting one sigma
+on the log scale gives approximately the 16th and 84th percentiles for
+this scenario. The interval is asymmetric on a linear scale.
+
+```{r range}
+epsilon <- c(-1, 0, 1)
+data.frame(epsilon, acceleration_g = median_g * exp(epsilon * rock$sigma))
 ```
 
-### GMPE Model List
+These percentiles condition on the chosen equation and event. Calculating
+annual exceedance probabilities also requires occurrence rates and a source model.
 
-```{r}
-# View available GMPE models and their period ranges
-head(GMPEhaz.model)
-```
+## Vary distance
 
-### Query Period Range for Specific Model
+`predict_gmpe()` repeats scalar inputs and pairs longer vectors by position.
+Here only distance changes. The site selector `LL08()` uses soil for
+`Vs30 <= 360` m/s and rock above 360 m/s.
 
-```{r}
-# Query available period range for BSSA14 model
-get.GMPE.prd("BSSA14")
-```
-
-## Different Types of GMPE Models
-
-### Crustal Earthquake Models
-
-Applicable to shallow crustal earthquakes (depth typically less than 30 km):
-
-```{r}
-# NGA-West2 series model comparison
-models <- c("ASK14", "BSSA14", "CB14", "CY14")
-mag <- 6.5
-rjb <- 30
-vs30 <- 760
-
-for(model in models) {
-  if(model == "ASK14") {
-    result <- ASK14(mag, rjb, rjb, 0, 90, 0, 10, vs30, 0, 0, 1, 0.5, rjb, 10, 0, 0)
-  } else if(model == "BSSA14") {
-    result <- BSSA14(mag, rjb, 0, vs30, 0, 0.5, 0, 0)
-  } else if(model == "CB14") {
-    result <- CB14(mag, rjb, rjb, 0, 0, vs30, 90, 0, 0.5, 1, 0, rjb, 0, 0)
-  } else if(model == "CY14") {
-    result <- CY14(mag, rjb, rjb, 0, vs30, 90, 0, 0, 0.5, 1, 0, rjb, 0)
-  }
-  cat(model, "PGA:", round(exp(result$lnY)/exp(6.89), 3), "g\n")
+```{r sites, fig.alt="Rock and soil PGA decrease with increasing hypocentral distance."}
+distance <- exp(seq(log(10), log(200), length.out = 80))
+sites <- function(v) {
+  predict_gmpe("LL08", Mag = 6, Rrup = distance, depth = 10,
+               ftype = 0, Prd = 0, Vs30 = v)$median_g
 }
+colours <- c("#006D69", "#BC4A24")
+matplot(distance, cbind(sites(760), sites(280)), type = "l", log = "xy",
+        col = colours, lty = 1:2, lwd = 2.5, las = 1, bty = "l",
+        xlab = "Hypocentral distance (km)", ylab = "Median PGA (g)")
+legend("topright", c("Rock", "Soil"), col = colours, lty = 1:2, lwd = 2.5, bty = "n")
 ```
 
-### Subduction Zone Earthquake Models
+## Build a crustal spectrum
 
-Applicable to subduction zone earthquakes (interface and intraslab earthquakes):
+Switch to [Boore et al. (2014)](https://doi.org/10.1193/070113EQS184M).
+This equation uses Joyner-Boore distance. Take a strike-slip event, a
+distance of 20 km to the surface projection of the rupture and a measured
+site velocity of 760 m/s. Hold the basin switch at its default value of 0.
 
-```{r}
-# Subduction zone model comparison
-# LL08 - Taiwan-specific model
-ll08_result <- LL08(Mag=7, Rrup=50, depth=30, ftype=0, Prd=0, Vs30=760)
-cat("LL08 (Interface) PGA:", round(exp(ll08_result$lnY)/exp(6.89), 3), "g\n")
-
-# BCHydroSub2018Global - Global model
-bch_result <- BCHydroSub2018Global(Mag=7, Rrup=50, Prd=0, ftype=0, Vs30=760, 
-                                   forearc=1, depth=30, Rhypo=60)
-cat("BCHydroSub2018Global PGA:", round(exp(bch_result$lnY)/exp(6.89), 3), "g\n")
+```{r spectrum, fig.alt="BSSA14 spectral acceleration peaks at short periods and declines at long periods."}
+limits <- get.GMPE.prd("BSSA14")
+period <- periods.T[periods.T >= limits$period.min & periods.T <= limits$period.max]
+sa <- predict_gmpe("BSSA14", Mag = 6.5, Rjb = 20, Prd = period,
+                   Vs30 = 760, ftype = 0, Z1.0 = 0.5)
+head(sa[c("specT", "lnY", "median_g", "sigma")])
+plot(sa$specT, sa$median_g, log = "xy", type = "l", col = colours[1],
+     lwd = 2.5, las = 1, bty = "l", xlab = "Period (s)",
+     ylab = "Median spectral acceleration (g)")
 ```
 
-## Advanced Applications
+PGA is a separate point at zero period, which cannot appear on a log
+period axis. `periods.T` is a convenient grid. The Fortran routines may
+interpolate coefficients between tabulated periods.
 
-### Response Spectrum Calculation
+## Cross magnitudes and distances
 
-```{r}
-# Calculate complete response spectrum
-periods <- c(0, 0.1, 0.2, 0.5, 1.0, 2.0, 3.0)
-sa_values <- numeric(length(periods))
+A vector of two magnitudes and a vector of two distances form two pairs.
+Use `expand.grid()` when you want four scenarios.
 
-for(i in seq_along(periods)) {
-  result <- BSSA14(Mag=7, Rjb=20, Prd=periods[i], Vs30=760, ftype=0, Z1.0=0.5, regionflag=0, basinflag=0)
-  sa_values[i] <- exp(result$lnY)/exp(6.89)
-}
-
-# Create response spectrum data frame
-response_spectrum <- data.frame(Period = periods, Sa = sa_values)
-print(response_spectrum)
+```{r grid}
+grid <- expand.grid(Mag = c(6, 7), Rjb = c(10, 50))
+pga <- predict_gmpe("BSSA14", Mag = grid$Mag, Rjb = grid$Rjb,
+                    Prd = 0, Vs30 = 760, Z1.0 = 0.5)
+cbind(grid, median_g = pga$median_g, sigma = pga$sigma)
 ```
 
-### Distance Attenuation Relationship
+## Reproduce a result
 
-```{r}
-# Calculate ground motion values at different distances
-distances <- c(10, 20, 50, 100, 200)
-pga_values <- numeric(length(distances))
+Save the model name, exact arguments, output units and package version with
+your calculation. `citation("GMPEhaz")` provides the software citation. The
+References section of each function identifies the parent paper or source.
 
-for(i in seq_along(distances)) {
-  result <- BSSA14(Mag=6.5, Rjb=distances[i], Prd=0, Vs30=760, ftype=0, Z1.0=0.5, regionflag=0, basinflag=0)
-  pga_values[i] <- exp(result$lnY)/exp(6.89)
-}
-
-attenuation <- data.frame(Distance = distances, PGA = pga_values)
-print(attenuation)
+```{r version}
+packageVersion("GMPEhaz")
+cnames.BSSA14
 ```
-
-## Important Notes
-
-1. **Period Range**: Each GMPE model has its applicable period range, please check before use
-2. **Parameter Validity**: Ensure input parameters are within the model's applicable range
-3. **Regional Applicability**: Choose GMPE models suitable for your study region
-4. **Uncertainty**: GMPE predictions include epistemic uncertainty and aleatory variability
-
-## More Information
-
-- For detailed function usage, please refer to individual function documentation
-- For detailed introduction of main GMPE functions, see "Main GMPE Functions Guide" vignette
-- Package source code: https://github.com/personlin/GMPEhaz
-- Issue reporting: https://github.com/personlin/GMPEhaz/issues

@@ -1,110 +1,134 @@
-#' GMPE function for Lin and Lee(2008)
+#' Lin and Lee (2008)
 #'
-#' \code{LL08} returns the ground-motion prediction (Rock or Soil site base on Vs30)
-#' with it sigma of Lin and Lee(2008) GMPE.
+#' Estimate ground motion and log standard deviation for one interface or
+#'   intraslab earthquake scenario. The wrapper selects rock above 360 m/s and
+#'   soil at or below 360 m/s. The historical R argument Rrup passes the distance
+#'   unchanged. Use hypocentral distance to reproduce equation 10 of Lin and Lee
+#'   (2008).
 #'
-#'Lin, P., and C. Lee (2008), Ground-motion attenuation relationships for subduction-zone earthquakes in
-#'northeastern taiwan, Bulletin of the Seismological Society of America, 98(1), 220-240.
-#'\doi{10.1785/0120060002}
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Distance term (km). See the note on hypocentral distance above.
+#' @param depth Hypocentral depth below the surface (km).
+#' @param ftype Event type (0 interface, 1 intraslab).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+#'   acceleration.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param depth hypocentral depth(km).
-#' @param ftype ftype=0 for interface, ftype=1 for intraslab
-#' @param Prd Period of spectral acceleration.
-#' @param Vs30 Vs30(m/s)
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{iflag}, \code{depth}, \code{ftype}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, depth, ftype.
+#' @references
+#' Lin, P.-S., and C.-T. Lee (2008), Ground-motion attenuation relationships for
+#'   subduction-zone earthquakes in northeastern Taiwan, Bulletin of the
+#'   Seismological Society of America, 98(1), 220-240. \doi{10.1785/0120060002}
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' LL08(6, 20, 10, 0, 0, 760)
-#' LL08(7, 10, 10, 0, 0, 760)
+#' LL08(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0, Vs30 = 760)
 #'
 #' @export
 LL08 <- function(Mag, Rrup, depth, ftype, Prd, Vs30=760) {
-  if (Prd != 0 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("LL08", environment())
   if (Vs30 > 360){
     retvals <- .Fortran("LinLee08rock", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                        period=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(1),
+                        period=as.single(0), lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0),
                         depth=as.single(depth), ftype=as.single(ftype)
     )
   } else {
     retvals <- .Fortran("LinLee08soil", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                        period=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(1),
+                        period=as.single(0), lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0),
                         depth=as.single(depth), ftype=as.single(ftype)
     )
   }
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "iflag", "depth", "ftype")
-  return(retvals)
+  check_result(retvals)
 }
 
-#' GMPE function for Lin and Lee(2008)
+#' Lin and Lee (2008), rock
 #'
-#' \code{LL08Rock} returns the ground-motion prediction (rock site) with it sigma of Lin and Lee(2008) GMPE.
+#' Estimate ground motion and log standard deviation for one interface or
+#'   intraslab earthquake scenario. This function uses the rock coefficients
+#'   directly. The historical R argument Rrup passes the distance unchanged. Use
+#'   hypocentral distance to reproduce equation 10 of Lin and Lee (2008).
 #'
-#'Lin, P., and C. Lee (2008), Ground-motion attenuation relationships for subduction-zone earthquakes in
-#'northeastern taiwan, Bulletin of the Seismological Society of America, 98(1), 220-240.
-#'\doi{10.1785/0120060002}
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Distance term (km). See the note on hypocentral distance above.
+#' @param depth Hypocentral depth below the surface (km).
+#' @param ftype Event type (0 interface, 1 intraslab).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+#'   acceleration.
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param depth hypocentral depth(km).
-#' @param ftype ftype=0 for interface, ftype=1 for intraslab
-#' @param Prd Period of spectral acceleration.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{iflag}, \code{depth}, \code{ftype}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, depth, ftype.
+#' @references
+#' Lin, P.-S., and C.-T. Lee (2008), Ground-motion attenuation relationships for
+#'   subduction-zone earthquakes in northeastern Taiwan, Bulletin of the
+#'   Seismological Society of America, 98(1), 220-240. \doi{10.1785/0120060002}
+#'
+#' @seealso \code{\link{LL08}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' LL08Rock(6, 20, 10, 0, 0)
-#' LL08Rock(7, 10, 10, 0, 0)
+#' LL08Rock(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0)
 #'
 #' @export
 LL08Rock <- function(Mag, Rrup, depth, ftype, Prd) {
-  #  subroutine LinLee08rock ( mag, rupdist, specT, period, lnY, sigma, iflag, depth, ftype )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("LL08Rock", environment())
   retvals <- .Fortran("LinLee08rock", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                      period=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(1),
+                      period=as.single(0), lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0),
                       depth=as.single(depth), ftype=as.single(ftype)
   )
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "iflag", "depth", "ftype")
-  return(retvals)
+  check_result(retvals)
 }
 
-#' GMPE function for Lin and Lee(2008)
+#' Lin and Lee (2008), soil
 #'
-#' \code{LL08Soil} returns the ground-motion prediction (soil site) with it sigma of Lin and Lee(2008) GMPE.
+#' Estimate ground motion and log standard deviation for one interface or
+#'   intraslab earthquake scenario. This function uses the soil coefficients
+#'   directly. The historical R argument Rrup passes the distance unchanged. Use
+#'   hypocentral distance to reproduce equation 10 of Lin and Lee (2008).
 #'
-#'Lin, P., and C. Lee (2008), Ground-motion attenuation relationships for subduction-zone earthquakes in
-#'northeastern taiwan, Bulletin of the Seismological Society of America, 98(1), 220-240.
-#'\doi{10.1785/0120060002}
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Distance term (km). See the note on hypocentral distance above.
+#' @param depth Hypocentral depth below the surface (km).
+#' @param ftype Event type (0 interface, 1 intraslab).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+#'   acceleration.
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param depth hypocentral depth(km).
-#' @param ftype ftype=0 for interface, ftype=1 for intraslab
-#' @param Prd Period of spectral acceleration.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{iflag}, \code{depth}, \code{ftype}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, depth, ftype.
+#' @references
+#' Lin, P.-S., and C.-T. Lee (2008), Ground-motion attenuation relationships for
+#'   subduction-zone earthquakes in northeastern Taiwan, Bulletin of the
+#'   Seismological Society of America, 98(1), 220-240. \doi{10.1785/0120060002}
+#'
+#' @seealso \code{\link{LL08}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' LL08Soil(6, 20, 10, 0, 0)
-#' LL08Soil(7, 10, 10, 0, 0)
+#' LL08Soil(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0)
 #'
 #' @export
 LL08Soil <- function(Mag, Rrup, depth, ftype, Prd) {
-  if (Prd != 0 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("LL08Soil", environment())
   retvals <- .Fortran("LinLee08soil", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                      period=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(1),
+                      period=as.single(0), lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0),
                       depth=as.single(depth), ftype=as.single(ftype)
   )
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "iflag", "depth", "ftype")
-  return(retvals)
+  check_result(retvals)
 }
-
-

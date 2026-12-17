@@ -358,8 +358,8 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,sigma1T,iflag)
             call S24_interp (period(count1),period(count2),sigma2(count1),sigma2(count2),
      +                   specT,sigma2T,iflag)
-            call S24_interp (period(count1),period(count2),sigma2(count1),sigma2(count2),
-     +                   specT,sigma2T,iflag)
+            call S24_interp (period(count1),period(count2),sigma3(count1),sigma3(count2),
+     +                   specT,sigma3T,iflag)
 
 
  1011 period1 = specT                                                                                                              
@@ -549,7 +549,8 @@ C Variance Model-1 from CY14 with phi1 from Taiwan
 
 C Variance Model-2 for Taiwan
 
-      sigma = sqrt(tau0T**2 + phissT**2 + phis2sT**2)
+      tau = tau0T
+      sigma = sqrt(tau**2 + phissT**2 + phis2sT**2)
       phi = sqrt(phissT**2 + phis2sT**2)
 
 C     Convert ground motion to units of gals.

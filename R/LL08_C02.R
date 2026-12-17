@@ -1,36 +1,40 @@
-#' GMPE function for adjusted Lin and Lee(2008)
+#' Lin and Lee (2008), Taiwan C02
 #'
-#' \code{LL08.C02} returns the ground-motion prediction with it sigma of adjusted Lin and Lee(2008) GMPE.
+#' Estimate ground motion and log standard deviation for one interface or
+#'   intraslab earthquake scenario. The suffix identifies a Taiwan coefficient
+#'   set. The cited paper describes the parent model.
 #'
-#'Lin, P., and C. Lee (2008), Ground-motion attenuation relationships for subduction-zone earthquakes in
-#'northeastern taiwan, Bulletin of the Seismological Society of America, 98(1), 220-240.
-#'\doi{10.1785/0120060002}
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Ztor Depth to the top of the rupture (km).
+#' @param ftype Event type (0 interface, 1 intraslab).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+#'   acceleration.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param ftype ftype=0 for interface, ftype=1 for intraslab
-#' @param Prd Period of spectral acceleration.
-#' @param Vs30 Vs30(m/s)
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{iflag}, \code{Ztor}, \code{ftype}, \code{Vs30}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, Ztor, ftype, Vs30.
+#' @references
+#' Lin, P.-S., and C.-T. Lee (2008), Ground-motion attenuation relationships for
+#'   subduction-zone earthquakes in northeastern Taiwan, Bulletin of the
+#'   Seismological Society of America, 98(1), 220-240. \doi{10.1785/0120060002}
+#'
+#' @seealso \code{\link{LL08}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' LL08.C02(6, 20, 10, 0, 0, 760)
-#' LL08.C02(7, 10, 10, 0, 0, 760)
+#' LL08.C02(Mag = 6, Rrup = 20, Ztor = 10, ftype = 0, Prd = 0, Vs30 = 760)
 #'
 #' @export
 LL08.C02 <- function(Mag, Rrup, Ztor, ftype=0, Prd, Vs30=760) {
-  # subroutine LL08_C02 ( mag, rupdist, specT, period, lnY, sigma,
-  #                   1  iflag, Ztor, ftype, vs30)
-  if (Prd != 0 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("LL08.C02", environment())
   retvals <- .Fortran("S04_LL08_C02", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                        period=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(1),
+                        period=as.single(0), lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0),
                         Ztor=as.single(Ztor), ftype=as.single(ftype), vs30=as.single(Vs30))
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "iflag", "Ztor", "ftype", "Vs30")
-  return(retvals)
+  check_result(retvals)
 }
-
-

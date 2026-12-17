@@ -1,0 +1,87 @@
+---
+title: "繁體中文入門｜從地震情境到反應譜"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{繁體中文入門｜從地震情境到反應譜}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.2, fig.retina = 2)
+```
+
+GMPEhaz 將 Norman Abrahamson 的 [HAZ](https://github.com/abrahamson/HAZ) 地震動預估方程式（GMPE）封裝成 R 函式。給定地震規模、距離、震源與場址條件後，可以估計地震動的中位數與對數標準差。以下範例用同一組假設，逐步比較岩盤與土層場址。
+
+## 安裝與選擇模型
+
+從 GitHub 安裝原始碼需要 R 4.1 以上、C 與 Fortran 編譯器和 GNU make。Windows 使用者可先安裝對應 R 版本的 [Rtools](https://cran.r-project.org/bin/windows/Rtools/)。
+
+```{r install, eval=FALSE}
+install.packages("pak")
+pak::pak("personlin/GMPEhaz")
+```
+
+先看地震屬於淺層地殼、隱沒帶板塊界面（interface），或隱沒板塊內部（intraslab）。下例篩選含臺灣設定、可計算界面地震且支援 5 秒週期的函式。
+
+```{r select}
+library(GMPEhaz)
+subset(GMPEhaz.model, Taiwan == 1 & subduction_interface == 1 &
+         period.max >= 5, select = c(name, period.min, period.max))
+args(LL08)
+```
+
+同一研究可能對應多個場址版本或區域修正。編號 001 到 017 的 common form 各有自己的係數，程式沒有替它們設定邏輯樹權重。
+
+## 算一次 PGA
+
+採用 [Lin 與 Lee（2008）](https://doi.org/10.1785/0120060002) 的東北臺灣隱沒帶模型。假設界面地震規模 Mw 6、震源深度 10 km、場址到震源的直線距離為 20 km。原始 LL08 系列的參數名沿用 `Rrup`，程式會將數值直接代入距離項。重現原論文公式（10）時，這一欄應填震源距離（hypocentral distance）。
+
+```{r single}
+pga <- LL08(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0, Vs30 = 760)
+round(c(median_g = exp(pga$lnY - 6.89), sigma = pga$sigma), 4)
+```
+
+這組情境的水平尖峰地表加速度中位數約為 **0.0947 g**。`sigma` 約為 0.5268，代表自然對數尺度的標準差。若假設對數殘差服從常態分布，可以把正負一個標準差換算回 g。
+
+```{r intervals}
+exp(pga$lnY - 6.89 + c(-1, 0, 1) * pga$sigma)
+```
+
+此範圍描述固定情境下的變異。若要推估某地每年的超越機率，仍須納入震源分布與地震發生率等資料。
+
+## 比較不同場址的反應譜
+
+`Prd = 0` 表示 PGA，正數表示振盪週期，單位為秒。先查可用週期範圍，再用 `predict_gmpe()` 批次計算。下圖固定地震與距離，僅變動場址。LL08 以 360 m/s 為界，恰好等於 360 時採土層分支。
+
+```{r spectrum, fig.alt="比較岩盤與土層場址在各週期的譜加速度中位數"}
+lim <- get.GMPE.prd("LL08")
+t_sec <- periods.T[periods.T >= lim$period.min & periods.T <= lim$period.max]
+spectrum_at <- function(v) {
+  predict_gmpe("LL08", Mag = 6, Rrup = 20, depth = 10,
+               ftype = 0, Prd = t_sec, Vs30 = v)$median_g
+}
+curves <- cbind(spectrum_at(760), spectrum_at(280))
+cols <- c("#006D69", "#BC4A24")
+matplot(t_sec, curves, type = "l", log = "xy", lty = 1:2, lwd = 2.5,
+        col = cols, bty = "l", las = 1, xlab = "Period (s)", ylab = "Median Sa (g)")
+legend("topright", c("Rock", "Soil"), lty = 1:2, col = cols, lwd = 2.5, bty = "n")
+```
+
+PGA 無法畫在對數週期軸的零點。需要比較 PGA 時可以另列一張表，圖中的最短正週期仍代表譜加速度。
+
+## 避免常見的輸入與換算錯誤
+
+| 項目 | 使用方式 |
+|---|---|
+| 距離 | 多數模型的 `Rrup` 是到破裂面的最短距離，`Rjb` 是到破裂面地表投影的水平距離，`Rhypo` 是震源距離。三者都以 km 輸入。 |
+| 場址 | `Vs30` 用 m/s，`Z1.0` 與 `Z2.5` 用 km。Chao 系列的 `Z1.0` 必須大於零。 |
+| 事件類別 | LL08 用 `ftype = 0` 表示界面、1 表示板塊內。`Zh16Sub()` 則用 `sourceclass = 1` 與 2。 |
+| 批次輸入 | 長度為 1 的參數會套用到每列。其他向量須等長。若需要所有組合，先用 `expand.grid()`。 |
+| 輸出 | 一般加速度請讀 `predict_gmpe()` 的 `median_g`。舊函式 `atten2()` 的 `lnY` 已經是 g，不要再次取指數。 |
+| 特殊週期 | `Chao2017()` 的 -2 對應原始最大 PGA，`Chao2018()` 的 -2 則是 PGV。特殊週期保留原生值，`median_g` 一律為 `NA`。 |
+
+## 引用與重現
+
+記錄函式名稱、參數、單位和套件版本。`citation("GMPEhaz")` 可取得軟體引用，個別模型的說明頁另列論文或程式來源。Chao 和 Phung 的 2017、2018 函式保留當年的實作。後續發表的 [Chao 等人（2020）](https://doi.org/10.1177/8755293019891711)、Phung 等人的[地殼地震](https://doi.org/10.1177/8755293020919415)與[隱沒帶地震](https://doi.org/10.1177/8755293020906829)研究可供對照，實際係數應逐版核實。

@@ -2,38 +2,52 @@
 % Please edit documentation in R/PhungSub18.R
 \name{PhungSub18}
 \alias{PhungSub18}
-\title{GMPE function for Phung et al.(2018)}
+\title{Phung et al. (2018), subduction}
 \usage{
 PhungSub18(Mag, Rrup, Prd, ftype = 0, Vs30, Z1.0, Ztor, regionflag = 1)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 
-\item{ftype}{fytpe=0 for interface, ftype=1 for intraslab.}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon. Must be
+positive.}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{regionflag}{0 Japan, 1 Taiwan}
+\item{regionflag}{0 Japan, 1 Taiwan.}
 }
 \value{
-A list will be return, including mag, ftype, Rrup, Vs30, lnY, sigma, specT, period, iflag, forearc, depth, Rhypo.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{Vs30}, \code{Z1.0},
+  \code{Ztor}, \code{lnY}, \code{sigma}, \code{specT}, \code{period},
+  \code{iflag}, \code{regionflag}, \code{ftype}.
 }
 \description{
-\code{PhungSub18} returns the ground-motion prediction with it sigma of Phung et al.(2018) GMPE.
-}
-\details{
-Phung et al.(2018) Subduction GMPE
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario. The year identifies the bundled
+  implementation. The related 2020 publication may use different coefficients.
 }
 \examples{
-PhungSub18(6, 20, 0, 0, 760, 0.5, 0, 1)
-PhungSub18(7, 10, 0, 1, 760, 0.5, 0, 1)
+PhungSub18(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, Vs30 = 760, Z1.0 = 0.5,
+           Ztor = 0, regionflag = 1)
 
+}
+\references{
+Phung, V.-B., et al. (2020). Ground motion prediction equation for Taiwan
+  subduction zone earthquakes. Earthquake Spectra. \doi{10.1177/8755293020906829}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

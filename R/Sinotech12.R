@@ -1,35 +1,39 @@
-#' GMPE function for Sinotech(2012)
+#' Sinotech (2012)
 #'
-#' \code{Sinotech12} returns the ground-motion prediction with it sigma of Sinotech(2012) GMPE.
+#' Estimate ground motion and log standard deviation for one crustal earthquake
+#'   scenario.
 #'
-#'Sinotech (2012). (in Chinese).
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+#'   acceleration.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
+#' @param ftype Faulting code. Use -1 for normal, 0 for strike-slip or 1 for
+#'   reverse. The routine groups -0.5 with strike-slip and 0.5 with reverse.
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Prd Period of spectral acceleration.
-#' @param Vs30 Vs30(m/s)
-#' @param ftype style of faulting.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+#'   \code{lnY}, \code{sigma}, \code{Vs30}, \code{iflag}, \code{ftype}.
 #'
-#' @return A list will be return, including mag, Rrup, specT, period, lnY, sigma, Vs30, iflag.
+#' @references
+#' TG09221 (2012), \emph{TNGA ATTEN}. Report identifier and short title
+#'   from \code{TG09221_2012} in \code{src/GMPEhaz.f}. The source does not
+#'   supply a full bibliographic record.
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' Sinotech12(6, 20, 0, 760, 0)
-#' Sinotech12(7, 10, 0, 760, 0)
+#' Sinotech12(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760, ftype = 0)
 #'
 #' @export
 Sinotech12 <- function(Mag, Rrup, Prd, Vs30=760, ftype){
-#   subroutine TG09221_2012(mag, rupDist, specT, period1, lnY, sigma, vs, iflag, ftype )
-#     fType     Mechanism                      Rake
-#     ------------------------------------------------------
-#      -1       Normal                   -120 < Rake < -60.0
-#     1, 0.5    Reverse and Rev/Obl        30 < Rake < 150.0
-#     0,-0.5    Strike-Slip and NMl/Obl        Otherwise
-  if (Prd != 0 & (Prd < 0.01 | Prd > 10)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("Sinotech12", environment())
   retvals <- .Fortran("TG09221_2012", mag=as.single(Mag), rupdist=as.single(Rrup), specT=as.single(Prd),
-                      period1=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1),
-                      vs=as.single(Vs30), iflag=as.integer(1), ftype=as.single(ftype))
+                      period1=as.single(0), lnY=as.single(0.1), sigma=as.single(0),
+                      vs=as.single(Vs30), iflag=as.integer(0), ftype=as.single(ftype))
   names(retvals) <- c("mag", "Rrup", "specT", "period", "lnY", "sigma", "Vs30", "iflag", "ftype")
-  return(retvals)
+  check_result(retvals)
 }

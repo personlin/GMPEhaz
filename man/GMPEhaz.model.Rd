@@ -3,14 +3,44 @@
 \docType{data}
 \name{GMPEhaz.model}
 \alias{GMPEhaz.model}
-\title{GMPE model list.}
+\title{Model catalogue and supported intensity measures}
 \format{
-dataframe of GMPE model list.
+A data frame with one row per wrapper. Indicator columns use
+  1 for yes and 0 for no.
+\describe{
+  \item{name}{Case-sensitive R function name.}
+  \item{fortran_name}{Registered native routines, separated by commas.
+    Names prefixed with \code{r_} are numeric adapters for HAZ routines.}
+  \item{crustal, subduction_interface, subduction_intraslab}{Source setting
+    indicators. More than one may apply.}
+  \item{region, Taiwan}{Region label and Taiwan implementation indicator.}
+  \item{PGA, PGV, PGD}{Peak acceleration, velocity and displacement
+    indicators. NCREE2011 uses the 0.01 s coefficients for PGA.}
+  \item{period.min, period.max}{Inclusive spectral acceleration limits in
+    seconds. Both are missing for the PGA-only model Loh96.}
+  \item{special.period, special.measure}{Negative code accepted by the
+    wrapper and the corresponding source label. Missing if unsupported.
+    Chao2017 uses -2 for raw maximum PGA and Chao2018 uses -2 for PGV.}
+}
+}
+\source{
+Original model inventory in \code{data-raw/GMPE_list.xlsx},
+  reconciled with the R signatures and bundled Fortran coefficient tables.
 }
 \usage{
-GMPEhaz.model
+data(GMPEhaz.model)
 }
 \description{
-To obtain useable period range for each GMPE model.
+The catalogue covers all scalar wrappers, including regional variants
+and numbered common forms. Several wrappers share a parent equation.
+Treat the regional and source labels as a starting point for selection.
+The calibration domain must be checked against the original publication.
+}
+\examples{
+subset(GMPEhaz.model, Taiwan == 1 & subduction_interface == 1 &
+         period.max >= 5, select = c(name, period.min, period.max))
+}
+\seealso{
+\code{\link{get.GMPE.prd}}, \code{\link{predict_gmpe}}
 }
 \keyword{datasets}

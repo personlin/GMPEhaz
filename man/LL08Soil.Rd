@@ -2,34 +2,45 @@
 % Please edit documentation in R/LL08.R
 \name{LL08Soil}
 \alias{LL08Soil}
-\title{GMPE function for Lin and Lee(2008)}
+\title{Lin and Lee (2008), soil}
 \usage{
 LL08Soil(Mag, Rrup, depth, ftype, Prd)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Distance term (km). See the note on hypocentral distance above.}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 
-\item{ftype}{fytpe=0 for interface, ftype=1 for intraslab}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 }
 \value{
-A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, depth, ftype.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{depth}, \code{ftype}.
 }
 \description{
-\code{LL08Soil} returns the ground-motion prediction (soil site) with it sigma of Lin and Lee(2008) GMPE.
-}
-\details{
-Lin, P., and C. Lee (2008), Ground-motion attenuation relationships for subduction-zone earthquakes in
-northeastern taiwan, Bulletin of the Seismological Society of America, 98(1), 220-240.
-\doi{10.1785/0120060002}
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario. This function uses the soil coefficients
+  directly. The historical R argument Rrup passes the distance unchanged. Use
+  hypocentral distance to reproduce equation 10 of Lin and Lee (2008).
 }
 \examples{
-LL08Soil(6, 20, 10, 0, 0)
-LL08Soil(7, 10, 10, 0, 0)
+LL08Soil(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0)
 
+}
+\references{
+Lin, P.-S., and C.-T. Lee (2008), Ground-motion attenuation relationships for
+  subduction-zone earthquakes in northeastern Taiwan, Bulletin of the
+  Seismological Society of America, 98(1), 220-240. \doi{10.1785/0120060002}
+}
+\seealso{
+\code{\link{LL08}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

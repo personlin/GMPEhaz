@@ -2,32 +2,44 @@
 % Please edit documentation in R/Sinotech12.R
 \name{Sinotech12}
 \alias{Sinotech12}
-\title{GMPE function for Sinotech(2012)}
+\title{Sinotech (2012)}
 \usage{
 Sinotech12(Mag, Rrup, Prd, Vs30 = 760, ftype)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s)}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code. Use -1 for normal, 0 for strike-slip or 1 for
+reverse. The routine groups -0.5 with strike-slip and 0.5 with reverse.}
 }
 \value{
-A list will be return, including mag, Rrup, specT, period, lnY, sigma, Vs30, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{Vs30}, \code{iflag}, \code{ftype}.
 }
 \description{
-\code{Sinotech12} returns the ground-motion prediction with it sigma of Sinotech(2012) GMPE.
-}
-\details{
-Sinotech (2012). (in Chinese).
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario.
 }
 \examples{
-Sinotech12(6, 20, 0, 760, 0)
-Sinotech12(7, 10, 0, 760, 0)
+Sinotech12(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760, ftype = 0)
 
+}
+\references{
+TG09221 (2012), \emph{TNGA ATTEN}. Report identifier and short title
+  from \code{TG09221_2012} in \code{src/GMPEhaz.f}. The source does not
+  supply a full bibliographic record.
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

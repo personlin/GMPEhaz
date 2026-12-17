@@ -19713,91 +19713,34 @@ c     Compute the ground motions adjustment factor.
       end
 
 
+C     Interpolate in log period without modifying the caller's DATA
+C     tables or requested period. Exact knots need no logarithms.
        subroutine interp (x1,x2,y1,y2,x,y,iflag)
+       implicit none
+       real, intent(in) :: x1, x2, y1, y2, x
+       real, intent(out) :: y
+       integer, intent(out) :: iflag
+       real low
 
-C This subroutine will perform the Log-linear interpolation
-C of the given input values. This routine is used to interpolate
-C the regression cofficients of the attenuation models for
-C spectral periods other than those defined in the model.
-
-       real x1, x2, y1, y2, x, y
-       integer iflag
-
-C Check to see if the interpolation period is at an end point.
-C Return the 'iflag' for output purposes with
-C             iflag = 0  No interpolation
-C                   = 1  Interpolation need.
-
-       if (x .eq. x1 .or. x .eq. x2) then
-          iflag = 0
+       iflag = 0
+       if (x .eq. x2) then
+          y = y2
+       else if (x .eq. x1) then
+          y = y1
        else
           iflag = 1
+          low = x1
+          if (low .eq. 0.0) low = 0.01
+          y = y1 + (y2-y1)*((alog(x)-alog(low))/(alog(x2)-alog(low)))
        endif
-
-C Set the PGA period to 100 Hz (i.e., 0.01 Sec).
-       if (x1 .eq. 0.0) then
-           x1 = 0.01
-       endif
-
-C Take the Log of the Period values.
-       x1 = alog(x1)
-       x2 = alog(x2)
-       x  = alog(x)
-C Perform the log-linear interpolation.
-       y = y1 + (y2-y1)*((x-x1)/(x2-x1))
-
-C Convert the Log Periods back to period.
-       x1 = exp(x1)
-       x2 = exp(x2)
-       x  = exp(x)
-
-       return
        end
 
        subroutine S24_interp (x1,x2,y1,y2,x,y,iflag)
-
-C This subroutine will perform the Log-linear interpolation
-C of the given input values. This routine is used to interpolate
-C the regression cofficients of the attenuation models for
-C spectral periods other than those defined in the model.
-
        implicit none
-
        integer iflag
        real x1, x2, y1, y2, x, y
-
-C Check to see if the interpolation period is at an end point.
-C Return the 'iflag' for output purposes with
-C             iflag = 0  No interpolation
-C                   = 1  Interpolation need.
-
-       if (x .eq. x1 .or. x .eq. x2) then
-          iflag = 0
-       else
-          iflag = 1
-       endif
-
-C Set the PGA period to 100 Hz (i.e., 0.01 Sec).
-       if (x1 .eq. 0.0) then
-           x1 = 0.01
-       endif
-
-C Take the Log of the Period values.
-       x1 = alog(x1)
-       x2 = alog(x2)
-       x  = alog(x)
-C Perform the log-linear interpolation.
-       y = y1 + (y2-y1)*((x-x1)/(x2-x1))
-
-C Convert the Log Periods back to period.
-       x1 = exp(x1)
-       x2 = exp(x2)
-       x  = exp(x)
-
-       return
+       call interp(x1,x2,y1,y2,x,y,iflag)
        end
-
-
 
 c meanpga.f
 
@@ -32181,7 +32124,7 @@ C     Last Updated: 9/16/13
       real e5(MAXPER), e6(MAXPER), mh(MAXPER), c(MAXPER), Vc(MAXPER)
       real phi2(MAXPER), phi3(MAXPER), f4(MAXPER)
       real l1(MAXPER), l2(MAXPER), t1(MAXPER), t2(MAXPER)
-      real f5(MAXPER), rjbbar(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
+      real f5(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
       real R1(MAXPER), R2(MAXPER), DC3Global(MAXPER), f6(MAXPER), f7(MAXPER)
 
       real Mref, Rref, Vref, f1, f3, DC3Glb, specT
@@ -32192,7 +32135,7 @@ C     Last Updated: 9/16/13
       real f2, flin, fBasin, phi, tau
       real c1T, c2T, c3T, hT, Dc3ctkT, Dc3JpnT, e0T, e1T, e2T, e3T, e4T
       real e5T, e6T, mhT, cT, VcT, phi2T, phi3T, f4T, l1T, l2T, t1T, t2T
-      real deltaz1, f5T, rjbbarT, DfrT, DfvT, R1T, R2T, DC3GlobalT
+      real deltaz1, f5T, DfrT, DfvT, R1T, R2T, DC3GlobalT
       real DC3ChinaTrkT, DC3ItalyJapanT, f6T, f7T
 
       Data Period / 0.0, -1.0, 0.01, 0.02, 0.022, 0.025, 0.029, 0.03, 0.032, 0.035, 0.036, 0.04, 0.042,
@@ -32576,7 +32519,6 @@ C First check for the PGA case (i.e., specT=0.0)
          l2T = l2(1)
          t1T = t1(1)
          t2T = t2(1)
-         rjbbarT = rjbbar(1)
          DfrT = Dfr(1)
          DfvT = Dfv(1)
          goto 1011
@@ -32611,7 +32553,6 @@ C First check for the PGA case (i.e., specT=0.0)
          l2T = l2(2)
          t1T = t1(2)
          t2T = t2(2)
-         rjbbarT = rjbbar(2)
          DfrT = Dfr(2)
          DfvT = Dfv(2)
          goto 1011
@@ -32698,8 +32639,6 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,t1T,iflag)
             call interp (period(count1),period(count2),t2(count1),t2(count2),
      +                   specT,t2T,iflag)
-            call interp (period(count1),period(count2),rjbbar(count1),rjbbar(count2),
-     +                   specT,rjbbarT,iflag)
             call interp (period(count1),period(count2),Dfr(count1),Dfr(count2),
      +                   specT,DfrT,iflag)
             call interp (period(count1),period(count2),Dfv(count1),Dfv(count2),
@@ -34241,6 +34180,7 @@ c     1       max(0.0, 1.0-max(0.0,Rrup-40.0)/30.0) *
 c     1       min(max(0.0,M-5.5)/0.8, 1.0) * cDPP
 
 c Predicted median Sa on reference condition (Vs=1130 m/sec)
+        fd = 0.0
         psa_ref = r1+r2+r3+r4+hw+fd
 
 C     Set Phi1, Phi5, and Phi6 term for Japan is region is requested
@@ -34430,7 +34370,7 @@ c      implicit none
       real lnSa, SA1180, rjb, rRup, Rx, Ry0, dip, mag, vs30
       real HW_taper1, HW_taper2, HW_taper3, HW_taper4, HW_taper5
       real damp_dSA1180, sigAmp, fltWidth, testv1
-      real f1, f4, f5, f6, f7, f8, f9, f10, f11, fReg, f12, f13
+      real f1, f4, f5, f6, f7, f8, f10, f11, fReg, f12, f13
       real Ry1, ZTOR, Frv, Fn, SpecT
       real phiA, phiB, tauA, tauB, phi, tau
       integer vs30_class, hwflag, iflag, nPer, regionflag, msasflag
@@ -35069,7 +35009,7 @@ C     Compute tau, with non-linear effects (eq. 7.9)
       tau = tauB * (1. + dAmp_dSa1180)
 
 c     Compute median ground motion (eq. 1)
-      lnSa = f1 + f4 + f5 + f6 + f7 + f8 + f9 + f10 + f11 + freg
+      lnSa = f1 + f4 + f5 + f6 + f7 + f8 + f10 + f11 + freg
 
       return
       end

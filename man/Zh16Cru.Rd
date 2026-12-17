@@ -2,39 +2,52 @@
 % Please edit documentation in R/Zh16Cru.R
 \name{Zh16Cru}
 \alias{Zh16Cru}
-\title{GMPE function for Zhao et al.(2016)}
+\title{Zhao et al. (2016), crust and upper mantle}
 \usage{
 Zh16Cru(Mag, Rrup, ftype = 0, sclass = 1, Prd = 0, sourceclass = 0, depth = 10)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{ftype}{style of faulting, -1 for Normal, -0.5 for Normal-Oblique, 0 for Strike-Slip, 0.5 for Reverse-Oblique and 1 for Reverse.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{sclass}{site condition, 0 for Hard Rock, 1 for SC I, 2 for SC II, 3 for SC III, 4 for SC IV.}
+\item{sclass}{Site class code (0 hard rock, 1 SC I, 2 SC II, 3 SC III, 4 SC IV).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 5 seconds for spectral
+acceleration.}
 
-\item{sourceclass}{source type, 0 for crustal, 3 for Upper mantle.}
+\item{sourceclass}{0 for crustal or 3 for upper mantle.}
 
-\item{depth}{focal depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, ftype, lnY, sigma, sclass, specT, attenName, period, iflag, sourcetype, depth, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{ftype}, \code{lnY},
+  \code{sigma}, \code{sclass}, \code{specT}, \code{period}, \code{iflag},
+  \code{sourcetype}, \code{depth}, \code{phi}, \code{tau}.
 }
 \description{
-\code{Zh16Cru} returns the ground-motion prediction with it sigma of Zhao et al.(2016) GMPE.
-}
-\details{
-Zhao, J. et al. (2016), Ground-Motion Prediction Equations for Shallow Crustal and Upper-Mantle
-Earthquakes in Japan Using Site Class and Simple Geometric Attenuation Functions,
-Bulletin of the Seismological Society of America, 106(4), 1552-1569.
-\doi{10.1785/0120150063}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario.
 }
 \examples{
-Zh16Cru(6, 20, 0, 1.0, 0, 0.0, 10)
-Zh16Cru(7, 10, 0, 1.0, 0, 0.0, 10)
+Zh16Cru(Mag = 6, Rrup = 20, ftype = 0, sclass = 1, Prd = 0,
+        sourceclass = 0, depth = 10)
 
+}
+\references{
+Zhao, J. et al. (2016), Ground-Motion Prediction Equations for Shallow Crustal
+  and Upper-Mantle Earthquakes in Japan Using Site Class and Simple Geometric
+  Attenuation Functions, Bulletin of the Seismological Society of America,
+  106(4), 1552-1569. \doi{10.1785/0120150063}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

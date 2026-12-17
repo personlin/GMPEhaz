@@ -2,7 +2,7 @@
 % Please edit documentation in R/PhungCru18.R
 \name{PhungCru18}
 \alias{PhungCru18}
-\title{GMPE function for Phung et al.(2018)}
+\title{Phung et al. (2018), crustal}
 \usage{
 PhungCru18(
   Mag,
@@ -21,44 +21,61 @@ PhungCru18(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Rx}{Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.}
+\item{Rx}{Signed horizontal distance perpendicular to the top edge of the rupture
+(km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{Dip}{Dip angle of the fault plane.}
+\item{Dip}{Fault dip in degrees, greater than 0 and at most 90.}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon.}
 
-\item{Vs30_class}{1 measured, 0 estimated.}
+\item{Vs30_class}{Use 1 for a measured Vs30 and 0 for an estimated value.}
 
-\item{regionflag}{0 Global, 1 Taiwan}
+\item{regionflag}{Use 1 for Taiwan or 0 to disable its basin term.}
 
-\item{hwflag}{hanging-wall flag, 1 for hanging-wall.}
+\item{hwflag}{Hanging-wall indicator (1 for hanging wall, 0 otherwise).}
 }
 \value{
-A list will be return, including m, Rrup, Rjb, Rx, specT, period2, lnY, sigma, iflag,
-   vs, Delta, DTor, Ftype, depthvs10, vs30_class, regionflag, phi, tau, HWflag, Rx.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{Rjb}, \code{specT},
+  \code{period}, \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{dip},
+  \code{Ztor}, \code{ftype}, \code{Z1.0}, \code{vs30_class}, \code{regionflag},
+  \code{phi}, \code{tau}, \code{hwflag}, \code{Rx}.
 }
 \description{
-\code{PhungCru18} returns the ground-motion prediction with it sigma of Phung et al.(2018) GMPE.
-}
-\details{
-Phung et al.(2018) Crustal GMPE
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. The year identifies the bundled implementation. The related 2020
+  publication may use different coefficients.
 }
 \examples{
-PhungCru18(6, 20, 20, 20, 0, 760, 90, 0, 0, 0.5, 1, 1, 0)
-PhungCru18(7, 20, 20, 20, 0, 760, 90, 0, 0, 0.5, 1, 1, 0)
+PhungCru18(Mag = 6, Rrup = 20, Rjb = 20, Rx = 20, Prd = 0, Vs30 = 760,
+           Dip = 90, Ztor = 0, ftype = 0, Z1.0 = 0.5, Vs30_class = 1,
+           regionflag = 1, hwflag = 0)
 
+}
+\references{
+Phung, V.-B., et al. (2020). Ground motion prediction equation for crustal
+  earthquakes in Taiwan. Earthquake Spectra. \doi{10.1177/8755293020919415}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/McVerry06Sub.R
 \name{Mcverry2006Sub}
 \alias{Mcverry2006Sub}
-\title{GMPE function for Mcverry et al.(2006) Subduction GMPE.}
+\title{McVerry et al. (2006)}
 \usage{
 Mcverry2006Sub(
   Mag,
@@ -18,40 +18,51 @@ Mcverry2006Sub(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 3 seconds for spectral
+acceleration.}
 
-\item{ftype}{fytpe=0 for interface, ftype=1 for intraslab.}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{Dip}{Dip angle of the fault plane.}
+\item{Dip}{Fault dip in degrees, greater than 0 and at most 90.}
 
 \item{rupwidth}{Down-dip rupture width (km).}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 
-\item{Sc}{1 for site class C, 0 for others.}
+\item{Sc}{Site class C indicator (0 or 1).}
 
-\item{Sd}{1 for site class D, 0 for others.}
+\item{Sd}{Site class D indicator (0 or 1).}
 }
 \value{
-A list will be return, including mag, Rrup, Rjb, ftype, specT, period, lnY, sigma,
-iflag, Vs30, Ztor, Z25, dip, depth, hwflag, Rx, rupwidth, regionflag, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{ftype}, \code{Ztor}, \code{dip},
+  \code{rupwidth}, \code{depth}, \code{Sc}, \code{Sd}.
 }
 \description{
-\code{Mcverry2006Sub} returns the ground-motion prediction with it sigma of Mcverry et al.(2006) Subduction GMPE.
-}
-\details{
-Mcverry, G. H., Zhao, J. X., Abrahamson, N. A., and Somerville, P. G. (2006). New Zealand acceleration response spectrum
-attenuation relations for crustal and subduction zone earthquakes,
-Bulletin of the New Zealand Society for Earthquake Engineering, 39(1), 1-58.
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario.
 }
 \examples{
-Mcverry2006Sub(6, 20, 0, 0, 0, 90, 10, 10, 0, 0)
-Mcverry2006Sub(7, 20, 0, 0, 0, 90, 10, 10, 0, 0)
+Mcverry2006Sub(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, Ztor = 0, Dip = 90,
+               rupwidth = 10, depth = 10, Sc = 0, Sd = 0)
 
+}
+\references{
+McVerry, G. H., Zhao, J. X., Abrahamson, N. A., and Somerville, P. G. (2006). New
+  Zealand acceleration response spectrum attenuation relations for crustal and
+  subduction zone earthquakes, Bulletin of the New Zealand Society for Earthquake
+  Engineering, 39(1), 1-58. \doi{10.5459/bnzsee.39.1.1-58}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

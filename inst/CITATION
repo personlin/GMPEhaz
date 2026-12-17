@@ -1,0 +1,9 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{GMPEhaz}: Ground Motion Prediction Equations from {HAZ}",
+  author = person("Person", "Lin"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/personlin/GMPEhaz",
+  header = "Cite GMPEhaz and the specific prediction equation used in your analysis."
+)

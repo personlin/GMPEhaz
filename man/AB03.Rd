@@ -2,41 +2,53 @@
 % Please edit documentation in R/AB03.R
 \name{AB03}
 \alias{AB03}
-\title{GMPE function for Atkinson and Boore(2003)}
+\title{Atkinson and Boore (2003)}
 \usage{
 AB03(Mag, Rrup, Prd, ftype = 0, depth, Sc = 0, Sd = 0, Se = 0)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.04 to 3 seconds for spectral
+acceleration.}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 
-\item{Sc}{NEHRP B Sc=0, Sd=0, Se=0, Vs>760m/s, NEHRP C Sc=1, Sd=0, Se=0, 360<Vs<760}
+\item{Sc}{Site class C indicator (0 or 1).}
 
-\item{Sd}{NEHRP D Sc=0, Sd=1, Se=0, 180<Vs<360}
+\item{Sd}{Site class D indicator (0 or 1).}
 
-\item{Se}{NEHRP E Sc=0, Sd=0, Se=1, Vs<180}
+\item{Se}{Site class E indicator (0 or 1).}
 }
 \value{
-A list will be return, including mag, Rrup, lnY, sigma, specT, period, iflag, ftype, depth, Sc, Sd, Se.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{lnY}, \code{sigma},
+  \code{specT}, \code{period}, \code{iflag}, \code{ftype}, \code{depth},
+  \code{Sc}, \code{Sd}, \code{Se}.
 }
 \description{
-\code{AB03} returns the ground-motion prediction with it sigma of Atkinson and Boore(2003) GMPE.
-}
-\details{
-Atkinson, G., and D. Boore (2003), Empirical ground-motion relations for subduction-zone earthquakes
-and their application to cascadia and other regions, Bulletin of the Seismological Society of America,
-93(4), 1703-1729.
-\doi{10.1785/0120020156}
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario. Select at most one site flag. Three zero
+  flags denote the class B reference.
 }
 \examples{
-AB03(6, 20, 0, 0, 10, 0, 0, 0)
-AB03(7, 10, 0, 0, 10, 0, 0, 0)
+AB03(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, depth = 10, Sc = 0, Sd = 0,
+     Se = 0)
 
+}
+\references{
+Atkinson, G., and D. Boore (2003), Empirical ground-motion relations for
+  subduction-zone earthquakes and their application to Cascadia and other
+  regions, Bulletin of the Seismological Society of America, 93(4), 1703-1729.
+  \doi{10.1785/0120020156}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

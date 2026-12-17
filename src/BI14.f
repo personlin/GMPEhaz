@@ -213,11 +213,8 @@ C     Compute the ground motion for the given spectral period.
      1       b3T*(M-Mh) + gammaT*alog(vs/vref) + termsof
       endif
 
-C     Set the sigma value and convert from log10 to Ln units
-c      phiT = phiT*alog(10.0)
-c      tauT = tauT*alog(10.0)
-c      sigma = sigT*alog(10.0)
-c      sigs2sT = sigs2sT*alog(10.0)
+C     The Taiwan coefficient tables already use natural log units.
+      sigma = sigT
 
 C     Convert ground motion to units of gals in natural log units.
 c      lnY = lnY*alog(10.0)
@@ -417,11 +414,8 @@ C     Compute the ground motion for the given spectral period.
 
 	  lnY = e1T + f_D + f_M + f_S + termsof
 
-C     Set the sigma value and convert from log10 to Ln units
-c      phiT = phiT*alog(10.0)
-c      tauT = tauT*alog(10.0)
-c      sigma = sigT*alog(10.0)
-c      sigs2sT = sigs2sT*alog(10.0)
+C     The Taiwan coefficient tables already use natural log units.
+      sigma = sigT
 C     Convert ground motion to units of gals in natural log units.
 c      lnY = lnY*alog(10.0)
       lnY = lnY + 6.89

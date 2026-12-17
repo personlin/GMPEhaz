@@ -2,30 +2,43 @@
 % Please edit documentation in R/Subduction_Common_Form.R
 \name{Sub.Intra.Com.008}
 \alias{Sub.Intra.Com.008}
-\title{GMPE function for Subduction intraslab common form 008 (2017)}
+\title{Intraslab common form 008}
 \usage{
 Sub.Intra.Com.008(Mag, Rrup, Ztor, Prd)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 2 seconds for spectral
+acceleration.}
 }
 \value{
-A list will be return, including mag, Rrup, Ztor, pecT, lnY, sigma, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{Ztor}, \code{specT},
+  \code{lnY}, \code{sigma}, \code{iflag}.
 }
 \description{
-\code{Sub.Intra.Com.008} returns the ground-motion prediction with it sigma of Subduction intraslab Common form 008 GMPE.
-}
-\details{
-Subduction intraslab common form 008
+Estimate ground motion and log standard deviation for one intraslab earthquake
+  scenario. Each numbered function evaluates a separate coefficient set with
+  fixed sigma of 0.65. No logic-tree weights are applied. Positive coefficient
+  periods are 0.01, 0.2 and 2 s.
 }
 \examples{
-Sub.Intra.Com.008(6, 20, 5, 0)
-Sub.Intra.Com.008(7, 20, 2, 0)
+Sub.Intra.Com.008(Mag = 6, Rrup = 20, Ztor = 5, Prd = 0)
 
+}
+\references{
+Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+  \code{S04_SubIntra_Common008}. For project context see the
+  \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

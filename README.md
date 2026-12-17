@@ -1,155 +1,79 @@
-[![R-CMD-check](https://github.com/personlin/GMPEhaz/actions/workflows/R-CMD-check.yml/badge.svg)](https://github.com/personlin/GMPEhaz/actions/workflows/R-CMD-check.yml)
-[![Codecov test coverage](https://codecov.io/gh/personlin/GMPEhaz/branch/master/graph/badge.svg)](https://app.codecov.io/gh/personlin/GMPEhaz?branch=master)
-[![License: GPL-3](https://img.shields.io/badge/License-GPL--3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-
 # GMPEhaz
 
-`GMPEhaz` is an R package that provides wrapper functions for Ground Motion Prediction Equation (GMPE) routines from Norman Abrahamson's [HAZ](https://github.com/abrahamson/HAZ) Fortran code. It covers more than 100 GMPE implementations across crustal, subduction interface, and subduction intraslab source types, including NGA-West2 models and Taiwan-specific adjustments.
+[![R-CMD-check](https://github.com/personlin/GMPEhaz/actions/workflows/R-CMD-check.yml/badge.svg)](https://github.com/personlin/GMPEhaz/actions/workflows/R-CMD-check.yml)
+[![pkgdown](https://github.com/personlin/GMPEhaz/actions/workflows/pkgdown.yml/badge.svg)](https://personlin.github.io/GMPEhaz/)
+[![License GPL-3](https://img.shields.io/badge/License-GPL--3-087568.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-- **Package site**: <https://personlin.github.io/GMPEhaz/>
-- **Bug reports**: <https://github.com/personlin/GMPEhaz/issues>
+Estimate ground motion for an earthquake scenario in R. GMPEhaz wraps Fortran routines from [Norman Abrahamson's HAZ](https://github.com/abrahamson/HAZ). Its 122 model functions include site selectors, regional variants and 51 Taiwan common forms. The count includes related implementations of the same equation.
+
+[Documentation](https://personlin.github.io/GMPEhaz/) · [Model finder](https://personlin.github.io/GMPEhaz/articles/model-finder.html) · [繁體中文入門](https://personlin.github.io/GMPEhaz/articles/guide-zh.html) · [Report an issue](https://github.com/personlin/GMPEhaz/issues)
 
 ## Installation
 
+Use R 4.1 or later. Source installation requires a C compiler, a Fortran compiler and GNU make. On Windows use the matching version of [Rtools](https://cran.r-project.org/bin/windows/Rtools/).
+
 ```r
-# install.packages("pak")
+install.packages("pak")
 pak::pak("personlin/GMPEhaz")
 ```
 
-Or using `devtools`:
+## Predict peak ground acceleration
 
-```r
-# install.packages("devtools")
-devtools::install_github("personlin/GMPEhaz")
-```
-
-## Quick Start
+For a magnitude 6 interface earthquake, use the Lin and Lee rock equation with a hypocentral distance of 20 km and a depth of 10 km. The historical argument name `Rrup` passes the distance directly to this equation.
 
 ```r
 library(GMPEhaz)
 
-# NGA-West2: ASK14 — median Sa at T = 1 s for M7, Rrup = 50 km, Vs30 = 760 m/s
-res <- ASK14(M = 7, Rrup = 50, Rjb = 48, Rx = 10, Ztor = 5,
-             W = 15, dip = 80, Vs30 = 760, Z1.0 = 0.05,
-             rake = 0, FRV = 0, FNM = 0, Finferred = 1,
-             Fmeasured = 0, region = 0, T = 1.0)
-cat("lnSa =", res$lnY, "\n")
-
-# Taiwan LL08 model — PGA on rock for a M6.5 event at Rrup = 30 km
-res_rock <- LL08Rock(M = 6.5, Rrup = 30, H = 10, FaultType = 0, FR = 0)
-cat("lnPGA =", res_rock$lnY, "\n")
-
-# List all available GMPE models and their supported spectral periods
-head(GMPEhaz.model)
-
-# Plot attenuation curve for a single model
-atten2(M = 6.5, Rrup_range = c(1, 300), model = "LL08Rock")
+rock <- LL08Rock(Mag = 6, Rrup = 20, depth = 10, ftype = 0, Prd = 0)
+round(c(median_g = exp(rock$lnY - 6.89), sigma = rock$sigma), 4)
+# median_g    sigma
+#   0.0947   0.5268
 ```
 
-## GMPE Models
+## Compute a spectrum
 
-### Crustal — Global
+```r
+get.GMPE.prd(c("BSSA14", "LL08"))
+sa <- predict_gmpe("BSSA14", Mag = 6.5, Rjb = 20, Prd = periods.T,
+                   Vs30 = 760, Z1.0 = 0.5)
+plot(sa$specT, sa$median_g, type = "l", log = "xy",
+     xlab = "Period (s)", ylab = "Median spectral acceleration (g)")
+```
 
-| Function | Reference |
-|---|---|
-| `AB03` | Atkinson & Boore (2003) |
-| `AC10` | Atkinson & Casey (2010) |
-| `AM09` | Atkinson & Morrison (2009) |
-| `Arroyo2010` | Arroyo et al. (2010) |
-| `ASK14` | Abrahamson, Silva & Kamai (2014) — NGA-West2 |
-| `ASB14` | Atkinson, Stewart & Boore (2014) |
-| `BI14` | Bindi et al. (2014) |
-| `BSSA14` | Boore, Stewart, Seyhan & Atkinson (2014) — NGA-West2 |
-| `Camp03H` | Campbell (2003) horizontal component |
-| `CB14` | Campbell & Bozorgnia (2014) — NGA-West2 |
-| `CY08` | Chiou & Youngs (2008) |
-| `CY14` | Chiou & Youngs (2014) — NGA-West2 |
-| `Garcia05` | Garcia et al. (2005) |
-| `GK16` | Graizer & Kalkan (2016) |
-| `Gregor06` | Gregor et al. (2006) |
-| `I14` | Idriss (2014) — NGA-West2 |
-| `KAAH15` | Kale et al. (2015) |
-| `LL08`, `LL08Rock`, `LL08Soil` | Lin & Lee (2008) |
-| `LL08.C02`, `LL08.F04` | Lin & Lee (2008) site-class variants |
-| `Lin09` | Lin (2009) |
-| `Lin11`, `Lin11Rock`, `Lin11Soil` | Lin (2011) |
-| `Loh96` | Loh et al. (1996) |
-| `MBR17` | Manea et al. (2017) |
-| `NCREE2011` | NCREE (2011) |
-| `PhungCru17`, `PhungCru18` | Phung et al. (2017, 2018) crustal |
-| `Sinotech12` | Sinotech (2012) |
-| `Youngs97Rock`, `Youngs97Soil` | Youngs et al. (1997) |
-| `Zh06` | Zhao et al. (2006) |
-| `Zh16Cru` | Zhao et al. (2016) crustal |
+![BSSA14 response spectra for three magnitudes](man/figures/spectra.svg)
 
-### Crustal — Taiwan-specific Adjustments
+## Read the output
 
-NGA-West2 models adjusted for Taiwan ground motion characteristics:
-
-| Function | Base Model | Adjustment |
+| Function | `lnY` | Acceleration in g |
 |---|---|---|
-| `AGA16.tw.C01`, `AGA16.tw.F10` | Atkinson et al. (2016) | site class C01 / F10 |
-| `ASB14.tw.B01`, `.tw.C01`, `.tw.E02` | ASB14 | B01 / C01 / E02 |
-| `ASK14.tw.B01`, `.tw.C01`, `.tw.E03` | ASK14 | B01 / C01 / E03 |
-| `BI14.tw.B01`, `.tw.C01`, `.tw.E02` | BI14 | B01 / C01 / E02 |
-| `BSSA14.tw.B01`, `.tw.C01`, `.tw.E02` | BSSA14 | B01 / C01 / E02 |
-| `CB14.tw.C01`, `.tw.E05` | CB14 | C01 / E05 |
-| `CY14.tw.B01`, `.tw.C01`, `.tw.E04` | CY14 | B01 / C01 / E04 |
-| `I14.tw.B01`, `.tw.C01`, `.tw.E04` | I14 | B01 / C01 / E04 |
+| Scalar models such as `ASK14()` | Natural log of acceleration in gal | `exp(lnY - 6.89)` |
+| `predict_gmpe()` | Same as scalar model | `median_g` |
+| `atten2()` | Historical linear g column | Use `lnY` directly |
 
-### Subduction
+For ordinary acceleration requests, `Prd = 0` selects PGA and positive periods select spectral acceleration in seconds. Negative codes are model-specific. `sigma` is a log standard deviation. Use the model paper to check distances, site conditions and calibration limits before applying results.
 
-| Function | Reference | Type |
-|---|---|---|
-| `BCHydroSub2018Global` | BC Hydro (2018) | Global interface/intraslab |
-| `BCHydroSub2018SouthAM` | BC Hydro (2018) | South America |
-| `BCHydroSub2018TW` | BC Hydro (2018) | Taiwan |
-| `BCHydroSubV3` | BC Hydro V3 | Interface/intraslab |
-| `Chao2017`, `Chao2018` | Chao et al. (2017, 2018) | Taiwan subduction |
-| `Kanno06` | Kanno et al. (2006) | Interface/intraslab |
-| `Mcverry2006Sub` | McVerry et al. (2006) | Interface/intraslab |
-| `PhungSub17`, `PhungSub18` | Phung et al. (2017, 2018) | Subduction |
-| `Zh16Inter`, `Zh16Slab`, `Zh16Sub` | Zhao et al. (2016) | Interface / intraslab / combined |
+## Find a model
 
-### Logic-Tree Composite Models
+```r
+subset(GMPEhaz.model, Taiwan == 1 & subduction_interface == 1,
+       select = c(name, period.min, period.max))
+cnames.ASK14
+args(ASK14)
+citation("GMPEhaz")
+```
 
-Pre-weighted composite models for probabilistic seismic hazard analysis (PSHA):
+The [model guide](https://personlin.github.io/GMPEhaz/articles/gmpe-functions-guide.html) covers distance definitions, fault codes, uncertainty and common forms. Cite the software and the equation used, such as [Lin and Lee (2008)](https://doi.org/10.1785/0120060002) or [Boore et al. (2014)](https://doi.org/10.1193/070113EQS184M).
 
-| Family | Functions | Count |
-|---|---|---|
-| Crustal composite | `Cru.Com.001` – `Cru.Com.017` | 17 |
-| Subduction interface composite | `Sub.Inter.Com.001` – `Sub.Inter.Com.017` | 17 |
-| Subduction intraslab composite | `Sub.Intra.Com.001` – `Sub.Intra.Com.017` | 17 |
+## Development
 
-### Utility Functions
+From the repository root, run `devtools::test()` and `devtools::check()`. After changing wrappers, regenerate metadata with `source("data-raw/GMPE-models.R")` (requires readxl), then run `devtools::document()`. With the updated package installed, run the following checks and rebuild the site.
 
-| Function | Description |
-|---|---|
-| `atten2()` | Plot attenuation curves for a given magnitude and distance range |
-| `get.GMPE.prd()` | Return the available spectral periods for a named GMPE model |
+```r
+source("data-raw/validate-spectra.R") # Compare ascending and descending periods
+source("data-raw/spectra.R")          # Refresh the chart
+pkgdown::build_site()
+```
 
-## Data Sets
+Open `docs/index.html` for a local preview. The model finder works without a server. For full-text search, serve the site over HTTP, for example with `httpuv::runStaticServer("docs")` from the repository root.
 
-| Object | Description |
-|---|---|
-| `GMPEhaz.model` | Named list mapping each GMPE to its supported spectral periods |
-| `cnames` | Column name metadata for each GMPE output |
-| `data` | Example ground motion records for testing |
-
-## Documentation
-
-Full function reference and vignettes are available at <https://personlin.github.io/GMPEhaz/>.
-
-Two vignettes are included:
-
-- **Introduction** (`vignettes/GMPEhaz-introduction.Rmd`) — package overview and basic usage
-- **GMPE functions guide** (`vignettes/gmpe-functions-guide.Rmd`) — detailed parameter descriptions for each model
-
-## Requirements
-
-- R ≥ 4.1.0
-- A Fortran compiler (GNU `gfortran` ≥ 7) is required to build from source
-
-## License
-
-GMPEhaz is distributed under the [GPL-3](https://www.gnu.org/licenses/gpl-3.0) license.
+GMPEhaz is distributed under [GPL-3](LICENSE).

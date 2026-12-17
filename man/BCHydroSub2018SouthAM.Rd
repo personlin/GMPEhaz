@@ -2,7 +2,7 @@
 % Please edit documentation in R/BCHydroSub2018SouthAM.R
 \name{BCHydroSub2018SouthAM}
 \alias{BCHydroSub2018SouthAM}
-\title{GMPE function for Abrahamson et al.(2018)}
+\title{BC Hydro 2018, South America}
 \usage{
 BCHydroSub2018SouthAM(
   Mag,
@@ -16,35 +16,49 @@ BCHydroSub2018SouthAM(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.02 to 10 seconds for spectral
+acceleration.}
 
-\item{ftype}{fytpe=0 for interface (use rupture distance), ftype=1 for intraslab (use hypocentral distance)}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{forearc}{0 = Forearc site, 1 = Backarc site}
+\item{forearc}{Site flag (0 forearc, 1 backarc). The regional 2018 routines
+do not apply a separate arc correction.}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 
-\item{Rhypo}{hypocentral distance(km)}
+\item{Rhypo}{Hypocentral distance (km), retained for compatibility. This
+implementation uses Rrup in the distance term for both event types.}
 }
 \value{
-A list will be return, including mag, ftype, Rrup, Vs30, lnY, sigma, specT, period, iflag, forearc, depth, Rhypo, deltac1.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{ftype}, \code{Rrup}, \code{Vs30},
+  \code{lnY}, \code{sigma}, \code{specT}, \code{period}, \code{iflag},
+  \code{forearc}, \code{depth}, \code{Rhypo}, \code{deltac1}.
 }
 \description{
-\code{BCHydroSub2018SouthAM} returns the ground-motion prediction with it sigma of Abrahamson et al.(2016) GMPE.
-}
-\details{
-Norman Abrahamson, Nicholas Gregor, and Kofi Addo(2016) BC Hydro Ground Motion Prediction Equations
-for Subduction Earthquakes, Earthquake Spectra, Vol. 32, No. 1, pp. 23-44.
-\doi{10.1193/051712EQS188MR}
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario. This is a regional implementation of the
+  2018 update. The 2016 paper documents the earlier model.
 }
 \examples{
-BCHydroSub2018SouthAM(6, 20, 0, 0, 760, 1, 10, 20)
-BCHydroSub2018SouthAM(7, 10, 0, 0, 760, 1, 10, 20)
+BCHydroSub2018SouthAM(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, Vs30 = 760,
+                      forearc = 1, depth = 10, Rhypo = 20)
 
+}
+\references{
+Norman Abrahamson, Nicholas Gregor, and Kofi Addo (2016) BC Hydro Ground Motion
+  Prediction Equations for Subduction Earthquakes, Earthquake Spectra, Vol. 32,
+  No. 1, pp. 23-44. \doi{10.1193/051712EQS188MR}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

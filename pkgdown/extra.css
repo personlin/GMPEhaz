@@ -1,0 +1,118 @@
+/* Visual hierarchy shared by the home page, articles and API reference. */
+:root {
+  --gm-ink: #102d40;
+  --gm-teal: #006b64;
+  --gm-line: #dbe6e7;
+}
+body {
+  font-family: system-ui, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.65;
+}
+.navbar { border-bottom: 1px solid var(--gm-line); }
+.navbar-brand { font-size: 1.4rem; font-weight: 750; letter-spacing: -.04em; }
+.nav-link { font-weight: 550; }
+h1, h2, h3, h4 { color: var(--gm-ink); font-weight: 700; line-height: 1.25; }
+h1 { letter-spacing: -.035em; }
+h2 { font-size: 1.65rem; letter-spacing: -.02em; }
+a { text-underline-offset: .17em; }
+p, li, dd { overflow-wrap: anywhere; }
+pre, .sourceCode { border-radius: .65rem; }
+pre { border: 1px solid var(--gm-line); }
+main img { max-width: 100%; height: auto; }
+dt { color: var(--gm-ink); }
+.table { --bs-table-border-color: var(--gm-line); }
+.table thead th { color: var(--gm-ink); background-color: #edf5f5; }
+.table tbody tr:hover > * { background-color: #f2faf8; }
+.template-home main .page-header { border: none; padding-bottom: 0; margin-bottom: 1.15rem; }
+.template-home main .page-header::before {
+  content: "GMPEhaz  /  Ground motion in R";
+  display: block;
+  text-transform: uppercase;
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .11em;
+  color: var(--gm-teal);
+  margin-bottom: .65rem;
+}
+.template-home main h1 {
+  hyphens: none;
+  text-wrap: balance;
+  font-size: clamp(2rem, 4.5vw, 3.15rem);
+  font-weight: 740;
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  color: var(--gm-ink);
+  max-width: 22ch;
+}
+.gm-intro { font-size: 1.14rem; hyphens: none; }
+.template-home .figcaption { color: #506675; font-size: .9rem; margin: .6rem 0 1rem; }
+.gm-actions p, .gm-status {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gm-actions p { margin: 1.4rem 0 1.9rem; font-size: 1rem; }
+.gm-actions .btn { font-weight: 600; padding: .58rem 1.1rem; border-radius: .55rem; }
+.gm-actions a[lang] { font-weight: 600; }
+img[src$="spectra.svg"] { width: 100%; }
+#model-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+  background: #f0f7f6;
+  border: 1px solid #d4e5e3;
+  border-radius: .9rem;
+  padding: 1.15rem;
+  margin: 1.4rem 0;
+}
+#model-filters label { font-weight: 650; font-size: .9rem; }
+#model-filters input, #model-filters select { margin-top: .35rem; width: 100%; max-width: 100%; }
+.gm-status { grid-column: 1 / -1; justify-content: space-between; }
+.gm-status output { font-weight: 650; color: var(--gm-teal); }
+.gm-scroll { max-height: 65vh; overflow: auto; border: 1px solid var(--gm-line); border-radius: .65rem; }
+#gm-models { font-size: .89rem; margin: 0; font-variant-numeric: tabular-nums; }
+#gm-models thead { position: sticky; top: 0; z-index: 1; }
+#gm-models th, #gm-models td { padding: .68rem; vertical-align: middle; }
+#gm-models th, #gm-models td:nth-child(4) { white-space: nowrap; }
+#gm-models tbody th { font-weight: 600; }
+#gm-models tbody th a { text-decoration: none; }
+#gm-models tbody th a:hover { text-decoration: underline; }
+@media (max-width: 767px) {
+  main { min-width: 0; }
+  .container .row > aside.col-md-3 { margin-inline: 0; }
+  .template-home main h1 { font-size: 1.92rem; }
+  .gm-intro p { hyphens: none; font-size: 1rem; }
+  #model-filters:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-actions p { gap: .6rem; }
+  .gm-actions .btn { padding: .48rem .7rem; }
+}
+@media (max-width: 575px) {
+  /* Keep a complete model in view without scrolling the page sideways. */
+  #gm-models thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+  }
+  #gm-models, #gm-models tbody { display: block; }
+  #gm-models tr:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: .7rem .9rem;
+    border-bottom: 1px solid var(--gm-line);
+  }
+  #gm-models th, #gm-models td { padding: .15rem 0; border: 0; }
+  #gm-models th { grid-column: 1 / -1; font-size: 1rem; }
+  #gm-models td:nth-child(odd) { text-align: right; }
+  #gm-models td:nth-child(4)::before { content: "Sa "; color: #506675; }
+  #gm-models td:nth-child(4)::after { content: " s"; color: #506675; }
+  #gm-models td[data-pga-only]::before, #gm-models td[data-pga-only]::after { content: none; }
+}
+@media (max-width: 370px) {
+  #model-filters:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .gm-scroll { max-height: none; overflow: visible; }
+  #model-filters button { display: none; }
+}

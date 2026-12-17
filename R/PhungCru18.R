@@ -1,52 +1,53 @@
-#' GMPE function for Phung et al.(2018)
+#' Phung et al. (2018), crustal
 #'
-#' \code{PhungCru18} returns the ground-motion prediction with it sigma of Phung et al.(2018) GMPE.
+#' Estimate ground motion and log standard deviation for one crustal earthquake
+#'   scenario. The year identifies the bundled implementation. The related 2020
+#'   publication may use different coefficients.
 #'
-#'Phung et al.(2018) Crustal GMPE
+#' @param Mag Moment magnitude (Mw).
+#' @param Rrup Shortest distance to the rupture surface (km).
+#' @param Rjb Joyner-Boore distance to the surface projection of the rupture (km).
+#' @param Rx Signed horizontal distance perpendicular to the top edge of the rupture
+#'   (km).
+#' @param Prd Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+#'   acceleration.
+#' @param Vs30 Time-averaged shear-wave velocity over the top 30 m (m/s).
+#' @param Dip Fault dip in degrees, greater than 0 and at most 90.
+#' @param Ztor Depth to the top of the rupture (km).
+#' @param ftype Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+#'   -0.5 and 0.5 follow the native model conventions.
+#' @param Z1.0 Depth (km) to the 1.0 km/s shear-wave velocity horizon.
+#' @param Vs30_class Use 1 for a measured Vs30 and 0 for an estimated value.
+#' @param regionflag Use 1 for Taiwan or 0 to disable its basin term.
+#' @param hwflag Hanging-wall indicator (1 for hanging wall, 0 otherwise).
 #'
-#' @param Mag Earthquake moment magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
-#' @param Rjb Joyner and Boore distance(km), Numeric.
-#' @param Prd Period of spectral acceleration.
-#' @param ftype style of faulting.
-#' @param Vs30 Vs30(m/s).
-#' @param Dip Dip angle of the fault plane.
-#' @param Ztor Depth to the top of the finite rupture model (km).
-#' @param Z1.0 the depth to the shear-wave velocity horizon of 1.0(km/s).
-#' @param Vs30_class 1 measured, 0 estimated.
-#' @param regionflag 0 Global, 1 Taiwan
-#' @param Rx Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.
-#' @param hwflag hanging-wall flag, 1 for hanging-wall.
+#' @return A named list. For PGA and spectral acceleration, \code{lnY} is the
+#'   natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+#'   median in g. \code{sigma} is the log standard deviation. \code{phi} and
+#'   \code{tau} are the within-event and between-event terms. \code{iflag} is the
+#'   native interpolation flag (1 when interpolation is reported).
+#'   Returned fields are \code{mag}, \code{Rrup}, \code{Rjb}, \code{specT},
+#'   \code{period}, \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{dip},
+#'   \code{Ztor}, \code{ftype}, \code{Z1.0}, \code{vs30_class}, \code{regionflag},
+#'   \code{phi}, \code{tau}, \code{hwflag}, \code{Rx}.
 #'
-#' @return A list will be return, including m, Rrup, Rjb, Rx, specT, period2, lnY, sigma, iflag,
-#'    vs, Delta, DTor, Ftype, depthvs10, vs30_class, regionflag, phi, tau, HWflag, Rx.
+#' @references
+#' Phung, V.-B., et al. (2020). Ground motion prediction equation for crustal
+#'   earthquakes in Taiwan. Earthquake Spectra. \doi{10.1177/8755293020919415}
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' PhungCru18(6, 20, 20, 20, 0, 760, 90, 0, 0, 0.5, 1, 1, 0)
-#' PhungCru18(7, 20, 20, 20, 0, 760, 90, 0, 0, 0.5, 1, 1, 0)
+#' PhungCru18(Mag = 6, Rrup = 20, Rjb = 20, Rx = 20, Prd = 0, Vs30 = 760,
+#'            Dip = 90, Ztor = 0, ftype = 0, Z1.0 = 0.5, Vs30_class = 1,
+#'            regionflag = 1, hwflag = 0)
 #'
 #' @export
 PhungCru18 <- function(Mag, Rrup, Rjb, Rx, Prd, Vs30, Dip, Ztor, ftype=0, Z1.0, Vs30_class=1,
                        regionflag=1, hwflag=0){
-  #     fType     Mechanism                      Rake
-  #------------------------------------------------------#
-  #      -1       Normal                   -120 < Rake < -60.0
-  #     1, 0.5    Reverse and Rev/Obl        30 < Rake < 150.0
-  #     0,-0.5    Strike-Slip and NMl/Obl        Otherwise
-
-  # Vs30_class=1 (measured), 0 (estimated)
-
-  #     Apply Regional scaling factor.
-  #     Regionflag = 0 Global
-  #     Regionflag = 1 Taiwan
-  # Subroutine S04_PhungCrust2018 ( m, Rrup, Rbjf, specT, period2, lnY, sigma, iflag,
-  #                                 vs, Delta, DTor, Ftype, depthvs10, vs30_class,
-  #                                 regionflag, phi, tau, HWflag, Rx )
-  if (Prd != 0 & (Prd < 0.01 | Prd > 5)) {
-    stop("Period out of range! \n\n")
-  }
+  check_inputs("PhungCru18", environment())
   retvals <- .Fortran("S04_PhungCrust2018", m=as.single(Mag), Rrup=as.single(Rrup), Rbjf=as.single(Rjb), specT=as.single(Prd),
-                      period2=as.single(0), lnY=as.single(0.1), sigma=as.single(0.1), iflag=as.integer(0),
+                      period2=as.single(0), lnY=as.single(0.1), sigma=as.single(0), iflag=as.integer(0),
                       vs=as.single(Vs30), Delta=as.single(Dip), DTor=as.single(Ztor), Ftype=as.single(ftype),
                       depthvs10=as.single(Z1.0), vs30_class=as.integer(Vs30_class),
                       regionflag=as.integer(regionflag), phi=as.single(0.0), tau=as.single(0.0), HWflag=as.integer(hwflag),
@@ -55,5 +56,5 @@ PhungCru18 <- function(Mag, Rrup, Rjb, Rx, Prd, Vs30, Dip, Ztor, ftype=0, Z1.0, 
   names(retvals) <- c("mag", "Rrup", "Rjb","specT", "period", "lnY", "sigma", "iflag", "Vs30",
                       "dip", "Ztor", "ftype", "Z1.0", "vs30_class", "regionflag", "phi", "tau", "hwflag", "Rx")
 
-  return(retvals)
+  check_result(retvals)
 }

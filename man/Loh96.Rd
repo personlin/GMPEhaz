@@ -2,23 +2,41 @@
 % Please edit documentation in R/Loh96.R
 \name{Loh96}
 \alias{Loh96}
-\title{GMPE function for Loh et al.(1996) PGA only}
+\title{Loh (1996), PGA only}
 \usage{
 Loh96(Mag, Rrup)
 }
 \arguments{
-\item{Mag}{Earthquake local magnitude, Numeric.}
+\item{Mag}{Local magnitude (ML).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, lnY, sigma, period.
+A named list containing \code{mag}, \code{Rrup}, \code{lnY},
+  \code{sigma} and \code{period} (always zero). \code{lnY} is the natural
+  log of PGA in gal. The log standard deviation \code{sigma} is 0.617.
 }
 \description{
-\code{Loh96} returns the ground-motion prediction (rock site) with it sigma of Loh et al.(1996) GMPE.
+Estimate peak ground acceleration for one crustal earthquake scenario.
+}
+\details{
+The equation first computes the natural log of PGA in g.
+  The routine adds 6.89 for the return value. Use \code{exp(lnY - 6.89)}
+  for PGA in g. The example evaluates the equation independently in R.
 }
 \examples{
-Loh96(6, 20)
-Loh96(7, 10)
+Mag <- 6
+Rrup <- 20
+pga <- Loh96(Mag, Rrup)
+log_g <- -3.601 + 1.1158 * Mag -
+  1.6471 * log(Rrup + 0.141 * exp(0.656 * Mag))
+c(HAZ = exp(pga$lnY - 6.89), direct = exp(log_g))
 
+}
+\references{
+The bundled \code{src/GMPEhaz.f} identifies this as Loh (1996). The source does
+  not supply a full bibliographic record.
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

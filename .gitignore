@@ -34,3 +34,9 @@ inst/doc
 docs/*
 # GitHub Actions artifacts
 .github/workflows/logs/
+
+# Local package builds and checks
+.qa/
+*.Rcheck/
+*.tar.gz
+.Rproj.user/

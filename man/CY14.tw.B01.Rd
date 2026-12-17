@@ -2,7 +2,7 @@
 % Please edit documentation in R/CY14_tw_B01.R
 \name{CY14.tw.B01}
 \alias{CY14.tw.B01}
-\title{GMPE function for Chiou and Youngs(2014) NGA-West2 model}
+\title{Chiou and Youngs (2014), Taiwan B01}
 \usage{
 CY14.tw.B01(
   Mag,
@@ -21,48 +21,62 @@ CY14.tw.B01(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{Dip}{Dip angle of the fault plane.}
+\item{Dip}{Fault dip in degrees, greater than 0 and at most 90.}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Z1.0}{the depth to the shear-wave velocity horizon of 1.0(km/s).}
+\item{Z1.0}{Depth (km) to the 1.0 km/s shear-wave velocity horizon.}
 
-\item{Vs30_class}{1 measured, 0 estimated.}
+\item{Vs30_class}{Use 1 for a measured Vs30 and 0 for an estimated value.}
 
-\item{hwflag}{hanging-wall flag, 1 for hanging-wall.}
+\item{hwflag}{Hanging-wall indicator (1 for hanging wall, 0 otherwise).}
 
-\item{Rx}{Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.}
+\item{Rx}{Signed horizontal distance perpendicular to the top edge of the rupture
+(km).}
 
-\item{regionflag}{0 Global, 1 Japan and Italy, 2 Wenchuan (note only for M7.9)}
+\item{regionflag}{0 Global, 1 Japan and Italy, 2 Wenchuan (note only for M7.9).}
 }
 \value{
-A list will be return, including mag, Rrup, Rjb, specT, period, lnY, sigma, iflag, Vs30,
-dip, Ztor, ftype, Z10, vs3-_class, hwflag, Rx, regionflag, phi, tau.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{phi} and
+  \code{tau} are the within-event and between-event terms. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{Rjb}, \code{specT},
+  \code{period}, \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{dip},
+  \code{Ztor}, \code{ftype}, \code{Z1.0}, \code{vs30_class}, \code{hwflag},
+  \code{Rx}, \code{regionflag}, \code{phi}, \code{tau}.
 }
 \description{
-\code{CY14.tw.B01} returns the ground-motion prediction with it sigma of Chiou and Youngs(2014) GMPE
-adjusted to Taiwan.
-}
-\details{
-Chiou, B. S.-J., and R. R. Youngs (2014), Update of the chiou and youngs NGA model for
-the average horizontal component of peak ground motion and response spectra,
-Earthquake Spectra, 30(3), 1117-1153.
-\doi{10.1193/072813EQS219M}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. The suffix identifies a Taiwan coefficient set. The cited paper
+  describes the parent model.
 }
 \examples{
-CY14.tw.B01(6, 20, 20, 0, 760, 90, 0, 0, 0.5, 1, 0, 20, 0)
-CY14.tw.B01(7, 20, 20, 0, 760, 90, 0, 0, 0.5, 1, 0, 20, 0)
+CY14.tw.B01(Mag = 6, Rrup = 20, Rjb = 20, Prd = 0, Vs30 = 760, Dip = 90,
+            Ztor = 0, ftype = 0, Z1.0 = 0.5, Vs30_class = 1, hwflag = 0,
+            Rx = 20, regionflag = 0)
 
+}
+\references{
+Chiou, B. S.-J., and R. R. Youngs (2014), Update of the Chiou and Youngs NGA
+  model for the average horizontal component of peak ground motion and response
+  spectra, Earthquake Spectra, 30(3), 1117-1153. \doi{10.1193/072813EQS219M}
+}
+\seealso{
+\code{\link{CY14}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

@@ -2,21 +2,27 @@
 % Please edit documentation in R/get_GMPE_prd.R
 \name{get.GMPE.prd}
 \alias{get.GMPE.prd}
-\title{To obtain usable period range of GMPE}
+\title{Look up spectral acceleration period limits}
 \usage{
 get.GMPE.prd(GMPE)
 }
 \arguments{
-\item{GMPE}{Name of GMPE.}
+\item{GMPE}{One or more case-sensitive model names, in the desired order.}
 }
 \value{
-A data.frame of period.min and period.max will be return.
+A data frame with columns \code{period.min} and \code{period.max}.
+  Repeated requests retain their order. Both limits are \code{NA} for
+  \code{\link{Loh96}}, which only predicts PGA.
 }
 \description{
-\code{get.GMPE.prd} returns the the minimum and maximum period of any GMPE.
+Find the shortest and longest supported positive periods in seconds.
+The bounds are inclusive. Peak measures use separate codes in
+\code{\link{GMPEhaz.model}} and are excluded from these bounds.
 }
 \examples{
 get.GMPE.prd("ASK14")
-get.GMPE.prd("CY14")
-
+get.GMPE.prd(c("LL08", "Cru.Com.001", "Loh96"))
+}
+\seealso{
+\code{\link{periods.T}}, \code{\link{predict_gmpe}}
 }

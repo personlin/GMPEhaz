@@ -3,14 +3,20 @@
 \docType{data}
 \name{periods.T}
 \alias{periods.T}
-\title{Periods of NGA-West GMPE}
+\title{Positive oscillator periods for plotting spectra}
 \format{
-A vector with 105 values.
+A numeric vector of 105 periods from 0.01 to 10 seconds.
 }
 \usage{
-periods.T
+data(periods.T)
 }
 \description{
-Periods of NGA-West GMPE
+A numerical grid in seconds. Restrict it to the interval reported by
+\code{\link{get.GMPE.prd}} before calling a model. Intermediate periods
+may require interpolation by the native routine.
+}
+\examples{
+limits <- get.GMPE.prd("LL08")
+head(periods.T[periods.T <= limits$period.max])
 }
 \keyword{datasets}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/Crustal_Common_Form.R
 \name{Cru.Com.006}
 \alias{Cru.Com.006}
-\title{GMPE function for Crustal Common form 006 (2017)}
+\title{Crustal common form 006}
 \usage{
 Cru.Com.006(
   Mag,
@@ -18,38 +18,54 @@ Cru.Com.006(
 )
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Dip}{Dip angle of the fault plane.}
+\item{Dip}{Fault dip in degrees, greater than 0 and at most 90.}
 
 \item{rupwidth}{Down-dip rupture width (km).}
 
-\item{Rx}{Horizontal distance(km) from top edge of rupture. Measured perpendicular to the fault strike.}
+\item{Rx}{Signed horizontal distance perpendicular to the top edge of the rupture
+(km).}
 
-\item{hwflag}{hanging-wall flag, 1 for hanging-wall.}
+\item{hwflag}{Hanging-wall indicator (1 for hanging wall, 0 otherwise).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 2 seconds for spectral
+acceleration.}
 }
 \value{
-A list will be return, including mag, Rrup, Rjb, Ztor, ftype, dip, rupwidth, Rx,
- hwflag, pecT, lnY, sigma, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{Rjb}, \code{Ztor},
+  \code{ftype}, \code{dip}, \code{rupwidth}, \code{Rx}, \code{hwflag},
+  \code{specT}, \code{lnY}, \code{sigma}, \code{iflag}.
 }
 \description{
-\code{Cru.Com.006} returns the ground-motion prediction with it sigma of Crustal Common form 006 GMPE.
-}
-\details{
-Crustal Common form 006
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario. Each numbered function evaluates a separate coefficient set with
+  fixed sigma of 0.65. No logic-tree weights are applied. Positive coefficient
+  periods are 0.01, 0.2 and 2 s.
 }
 \examples{
-Cru.Com.006(6, 20, 20, 5, 0, 90, 20, 20, 0, 0)
-Cru.Com.006(7, 20, 20, 2, 0, 90, 20, 20, 0, 0 )
+Cru.Com.006(Mag = 6, Rrup = 20, Rjb = 20, Ztor = 5, ftype = 0, Dip = 90,
+            rupwidth = 20, Rx = 20, hwflag = 0, Prd = 0)
 
+}
+\references{
+Coefficients from \code{src/99_SSHACTW_Common.f}, routine
+  \code{S04_Crustal_Common006}. For project context see the
+  \href{https://sshac.ncree.org.tw/catalog.htm}{NCREE Taiwan SSHAC database}.
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

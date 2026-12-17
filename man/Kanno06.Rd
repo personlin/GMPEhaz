@@ -2,35 +2,44 @@
 % Please edit documentation in R/Kanno06.R
 \name{Kanno06}
 \alias{Kanno06}
-\title{GMPE function for Kanno et al.(2006)}
+\title{Kanno et al. (2006)}
 \usage{
 Kanno06(Mag, Rrup, Prd, Vs30, depth)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.05 to 5 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 }
 \value{
-A list will be return, including mag, Rrup, specT, period, lnY, sigma, iflag, Vs30, depth.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{depth}.
 }
 \description{
-\code{Kanno06} returns the ground-motion prediction with it sigma of Kanno et al.(2006) GMPE.
-}
-\details{
-Kanno, T., A. Narita, N. Morikawa, H. Fujiwara, and Y. Fukushima (2006), A new attenuation relation
-for strong ground motion in japan based on recorded data, Bulletin of the Seismological Society of America,
-96(3), 879-897.
-\doi{10.1785/0120050138}
+Estimate ground motion and log standard deviation for one crustal, interface
+  or intraslab earthquake scenario.
 }
 \examples{
-Kanno06(6, 20, 0, 760, 10)
-Kanno06(7, 10, 0, 760, 10)
+Kanno06(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760, depth = 10)
 
+}
+\references{
+Kanno, T., A. Narita, N. Morikawa, H. Fujiwara, and Y. Fukushima (2006), A new
+  attenuation relation for strong ground motion in Japan based on recorded data,
+  Bulletin of the Seismological Society of America, 96(3), 879-897.
+  \doi{10.1785/0120050138}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

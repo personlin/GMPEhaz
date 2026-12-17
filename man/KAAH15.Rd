@@ -2,37 +2,49 @@
 % Please edit documentation in R/KAAH15.R
 \name{KAAH15}
 \alias{KAAH15}
-\title{GMPE function for Kale et al.(2015)}
+\title{Kale et al. (2015)}
 \usage{
 KAAH15(Mag, Rjb, Prd = 0, ftype = 0, Vs30 = 760, regionflag = 0)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 4 seconds for spectral
+acceleration. The special code -1 selects PGV.}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
 \item{regionflag}{0 for Turkey, 1 for Iran.}
 }
 \value{
-A list will be return, including mag, Rjb, specT, period, lnY, sigma, iflag, ftype, Vs30, pgaref, region.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. Negative codes return
+  native values. Do not apply the acceleration conversion to them. \code{iflag}
+  is the native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rjb}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{ftype}, \code{Vs30},
+  \code{pgaref}, \code{regionflag}.
 }
 \description{
-\code{KAAH15} returns the ground-motion prediction with it sigma of Kale et al.(2015) GMPE.
-}
-\details{
-Kale, O., S. Akkar, A. Ansari, and H. Hamzehloo (2015), A ground-Motion predictive model for
-Iran and Turkey for horizontal PGA, PGV, and 5% Damped Response Spectrum: Investigation of
-Possible Regional Effects, Bulletin of the Seismological Society of America, 105(2A), 963-980.
-\doi{10.1785/0120140134}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario.
 }
 \examples{
-KAAH15(6, 20, 0, 0, 760, 0)
-KAAH15(7, 10, 0, 0, 760, 0)
+KAAH15(Mag = 6, Rjb = 20, Prd = 0, ftype = 0, Vs30 = 760, regionflag = 0)
 
+}
+\references{
+Kale, O., S. Akkar, A. Ansari, and H. Hamzehloo (2015), A ground-Motion
+  predictive model for Iran and Turkey for horizontal PGA, PGV, and 5\% Damped
+  Response Spectrum: Investigation of Possible Regional Effects, Bulletin of the
+  Seismological Society of America, 105(2A), 963-980. \doi{10.1785/0120140134}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

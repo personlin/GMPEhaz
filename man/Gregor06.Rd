@@ -2,31 +2,41 @@
 % Please edit documentation in R/Gregor06.R
 \name{Gregor06}
 \alias{Gregor06}
-\title{GMPE function for Gregor et al.(2006)}
+\title{Gregor et al. (2006)}
 \usage{
 Gregor06(Mag, Rrup, Prd, Vs30)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.02 to 5 seconds for spectral
+acceleration.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 }
 \value{
-A list will be return, including mag, Rrup, lnY, sigma, specT, attenName, Vs30, period, iflag.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rrup}, \code{lnY}, \code{sigma},
+  \code{specT}, \code{Vs30}, \code{period}, \code{iflag}.
 }
 \description{
-\code{Gregor06} returns the ground-motion prediction with it sigma of Gregor et al.(2006) GMPE.
-}
-\details{
-Gregor, N., W. Silva, I. Wong, and R. Youngs (2006), Updated response spectral attenuation relationship
-for cascadia subduction zone megathrust earthquake, Seismological Research Letters, 77(2), 325-326.
+Estimate ground motion and log standard deviation for one subduction interface
+  earthquake scenario.
 }
 \examples{
-Gregor06(6, 20, 0, 760)
-Gregor06(7, 10, 0, 760)
+Gregor06(Mag = 6, Rrup = 20, Prd = 0, Vs30 = 760)
 
+}
+\references{
+Gregor, N., W. Silva, I. Wong, and R. Youngs (2006), Updated response spectral
+  attenuation relationship for Cascadia subduction zone megathrust earthquake,
+  Seismological Research Letters, 77(2), 325-326.
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

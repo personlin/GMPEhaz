@@ -952,12 +952,9 @@ c HW effect
         endif
 C     Current version of the code sets cDPP=0 (i.e., no directivity)
 c Directivity effect
-        cDPP = 0.0
-        fd = c8T * exp(-c8aT * (M-c8bT)**2) *
-     1       max(0.0, 1.0-max(0.0,Rrup-40.0)/30.0) *
-     1       min(max(0.0,M-5.5)/0.8, 1.0) * cDPP
+        fd = 0.0
 c Predicted median Sa on reference condition (Vs=1130 m/sec)
-c        fd = 0.0
+
         psa_ref = r1+r2+r3+r4+hw+fd
 C     Set Phi1, Phi5, and Phi6 term for Japan is region is requested
 c        if (regionflag .eq. 1) then

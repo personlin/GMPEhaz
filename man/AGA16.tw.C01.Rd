@@ -2,41 +2,52 @@
 % Please edit documentation in R/AGA16_tw_C01.R
 \name{AGA16.tw.C01}
 \alias{AGA16.tw.C01}
-\title{GMPE function for adjusted Abrahamson et al.(2016)}
+\title{Abrahamson, Gregor and Addo (2016), Taiwan C01}
 \usage{
 AGA16.tw.C01(Mag, Rrup, Prd, ftype = 0, Vs30, Ztor, depth, Rhypo)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rrup}{Rupture distance(km), Numeric.}
+\item{Rrup}{Shortest distance to the rupture surface (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 10 seconds for spectral
+acceleration.}
 
-\item{ftype}{fytpe=0 for interface (use rupture distance), ftype=1 for intraslab (use hypocentral distance)}
+\item{ftype}{Event type (0 interface, 1 intraslab).}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 
-\item{Ztor}{Depth to the top of the finite rupture model (km).}
+\item{Ztor}{Depth to the top of the rupture (km).}
 
-\item{depth}{hypocentral depth(km).}
+\item{depth}{Hypocentral depth below the surface (km).}
 
-\item{Rhypo}{hypocentral distance(km)}
+\item{Rhypo}{Hypocentral distance (km). Used for intraslab events.}
 }
 \value{
-A list will be return, including mag, ftype, Rrup, Vs30, lnY, sigma, specT, period, iflag, forearc, depth, Rhypo, deltac1.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. \code{iflag} is the
+  native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{ftype}, \code{Rrup}, \code{Vs30},
+  \code{lnY}, \code{sigma}, \code{specT}, \code{period}, \code{iflag},
+  \code{Ztor}, \code{depth}, \code{Rhypo}.
 }
 \description{
-\code{AGA16.tw.C01} returns the ground-motion prediction with it sigma of Abrahamson et al.(2016) GMPE
-adjusted to Taiwan.
-}
-\details{
-Norman Abrahamson, Nicholas Gregor, and Kofi Addo(2016) BC Hydro Ground Motion Prediction Equations
-for Subduction Earthquakes, Earthquake Spectra, Vol. 32, No. 1, pp. 23-44.
-\doi{10.1193/051712EQS188MR}
+Estimate ground motion and log standard deviation for one interface or
+  intraslab earthquake scenario. The suffix identifies a Taiwan coefficient
+  set. The cited paper describes the parent model.
 }
 \examples{
-AGA16.tw.C01(6, 20, 0, 0, 760, 3, 10, 20)
-AGA16.tw.C01(7, 10, 0, 0, 760, 0, 10, 20)
+AGA16.tw.C01(Mag = 6, Rrup = 20, Prd = 0, ftype = 0, Vs30 = 760, Ztor = 3,
+             depth = 10, Rhypo = 20)
 
+}
+\references{
+Norman Abrahamson, Nicholas Gregor, and Kofi Addo (2016) BC Hydro Ground Motion
+  Prediction Equations for Subduction Earthquakes, Earthquake Spectra, Vol. 32,
+  No. 1, pp. 23-44. \doi{10.1193/051712EQS188MR}
+}
+\seealso{
+\code{\link{BCHydroSubV3}}, \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }

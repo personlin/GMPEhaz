@@ -1,23 +1,36 @@
-
-#' GMPE function for Loh et al.(1996) PGA only
+#' Loh (1996), PGA only
 #'
-#' \code{Loh96} returns the ground-motion prediction (rock site) with it sigma of Loh et al.(1996) GMPE.
+#' Estimate peak ground acceleration for one crustal earthquake scenario.
 #'
+#' @param Mag Local magnitude (ML).
+#' @param Rrup Shortest distance to the rupture surface (km).
 #'
-#' @param Mag Earthquake local magnitude, Numeric.
-#' @param Rrup Rupture distance(km), Numeric.
+#' @return A named list containing \code{mag}, \code{Rrup}, \code{lnY},
+#'   \code{sigma} and \code{period} (always zero). \code{lnY} is the natural
+#'   log of PGA in gal. The log standard deviation \code{sigma} is 0.617.
+#' @details The equation first computes the natural log of PGA in g.
+#'   The routine adds 6.89 for the return value. Use \code{exp(lnY - 6.89)}
+#'   for PGA in g. The example evaluates the equation independently in R.
 #'
-#' @return A list will be return, including mag, Rrup, lnY, sigma, period.
+#' @references
+#' The bundled \code{src/GMPEhaz.f} identifies this as Loh (1996). The source does
+#'   not supply a full bibliographic record.
+#'
+#' @seealso \code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 #'
 #' @examples
-#' Loh96(6, 20)
-#' Loh96(7, 10)
+#' Mag <- 6
+#' Rrup <- 20
+#' pga <- Loh96(Mag, Rrup)
+#' log_g <- -3.601 + 1.1158 * Mag -
+#'   1.6471 * log(Rrup + 0.141 * exp(0.656 * Mag))
+#' c(HAZ = exp(pga$lnY - 6.89), direct = exp(log_g))
 #'
 #' @export
 Loh96 <- function(Mag, Rrup) {
-  retvals <- .Fortran("loh96", mag=as.single(Mag), rupDist=as.single(Rrup),
-                      lnY=as.single(0.1), sigma=as.single(1), attenName=as.character("attenName"), period=as.single(0))
-  names(retvals) <- c("mag", "Rrup", "lnY", "sigma", "attenName", "period")
-  retvals$attenName <- NULL
-  return(retvals)
+  check_inputs("Loh96", environment())
+  retvals <- .Fortran("r_loh96", mag=as.single(Mag), rupDist=as.single(Rrup),
+                      lnY=as.single(0.1), sigma=as.single(0), period=as.single(0))
+  names(retvals) <- c("mag", "Rrup", "lnY", "sigma", "period")
+  check_result(retvals)
 }

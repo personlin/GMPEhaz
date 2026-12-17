@@ -1104,7 +1104,7 @@ C     Last Updated: 9/16/13
       real e5(MAXPER), e6(MAXPER), mh(MAXPER), c(MAXPER), Vc(MAXPER)
       real phi2(MAXPER), phi3(MAXPER), f4(MAXPER)
       real l1(MAXPER), l2(MAXPER), t1(MAXPER), t2(MAXPER)
-      real f5(MAXPER), rjbbar(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
+      real f5(MAXPER), Dfr(MAXPER), Dfv(MAXPER)
       real R1(MAXPER), R2(MAXPER), DC3Global(MAXPER), f6(MAXPER), f7(MAXPER)
       real Mref, Rref, Vref, f1, f3, specT
       REAL MAG, RBJF, VS, z10
@@ -1114,7 +1114,7 @@ C     Last Updated: 9/16/13
       real f2, flin, fBasin, phi, tau
       real c1T, c2T, c3T, hT, e0T, e1T, e2T, e3T, e4T
       real e5T, e6T, mhT, cT, VcT, phi2T, phi3T, f4T, l1T, l2T, t1T, t2T
-      real deltaz1, f5T, rjbbarT, DfrT, DfvT, R1T, R2T, DC3GlobalT
+      real deltaz1, f5T, DfrT, DfvT, R1T, R2T, DC3GlobalT
       real DC3ChinaTrkT, DC3ItalyJapanT, f6T, f7T
 
 
@@ -1248,7 +1248,6 @@ C First check for the PGA case (i.e., specT=0.0)
          l2T = l2(1)
          t1T = t1(1)
          t2T = t2(1)
-         rjbbarT = rjbbar(1)
          DfrT = Dfr(1)
          DfvT = Dfv(1)
          goto 1011
@@ -1333,8 +1332,6 @@ C Interpolate the coefficients for the requested spectral period.
      +                   specT,t1T,iflag)
             call S24_interp (period(count1),period(count2),t2(count1),t2(count2),
      +                   specT,t2T,iflag)
-            call S24_interp (period(count1),period(count2),rjbbar(count1),rjbbar(count2),
-     +                   specT,rjbbarT,iflag)
             call S24_interp (period(count1),period(count2),Dfr(count1),Dfr(count2),
      +                   specT,DfrT,iflag)
             call S24_interp (period(count1),period(count2),Dfv(count1),Dfv(count2),
@@ -1903,12 +1900,9 @@ c HW effect
         endif
 C     Current version of the code sets cDPP=0 (i.e., no directivity)
 c Directivity effect
-        cDPP = 0.0
-        fd = c8T * exp(-c8aT * (M-c8bT)**2) *
-     1       max(0.0, 1.0-max(0.0,Rrup-40.0)/30.0) *
-     1       min(max(0.0,M-5.5)/0.8, 1.0) * cDPP
+        fd = 0.0
 c Predicted median Sa on reference condition (Vs=1130 m/sec)
-c        fd = 0.0
+
         psa_ref = r1+r2+r3+r4+hw+fd
 C     Set Phi1, Phi5, and Phi6 term for Japan is region is requested
 c        if (regionflag .eq. 1) then

@@ -2,35 +2,47 @@
 % Please edit documentation in R/AC10.R
 \name{AC10}
 \alias{AC10}
-\title{GMPE function for Akkar and Cagnan(2010)}
+\title{Akkar and Cagnan (2010)}
 \usage{
 AC10(Mag, Rjb, Prd = 0, ftype = 0, Vs30 = 760)
 }
 \arguments{
-\item{Mag}{Earthquake momnet magnitude, Numeric.}
+\item{Mag}{Moment magnitude (Mw).}
 
-\item{Rjb}{Joyner and Boore distance(km), Numeric.}
+\item{Rjb}{Joyner-Boore distance to the surface projection of the rupture (km).}
 
-\item{Prd}{Period of spectral acceleration.}
+\item{Prd}{Use 0 for PGA or a period from 0.01 to 2 seconds for spectral
+acceleration. The special code -1 selects PGV.}
 
-\item{ftype}{style of faulting.}
+\item{ftype}{Faulting code (-1 normal, 0 strike-slip, 1 reverse). Oblique values
+-0.5 and 0.5 follow the native model conventions.}
 
-\item{Vs30}{Vs30(m/s).}
+\item{Vs30}{Time-averaged shear-wave velocity over the top 30 m (m/s).}
 }
 \value{
-A list will be return, including mag, Rjb, specT, period, lnY, sigma, iflag, Vs30, ftype, pga4nl.
+A named list. For PGA and spectral acceleration, \code{lnY} is the
+  natural log of the acceleration in gal. Use \code{exp(lnY - 6.89)} for the HAZ
+  median in g. \code{sigma} is the log standard deviation. Negative codes return
+  native values. Do not apply the acceleration conversion to them. \code{iflag}
+  is the native interpolation flag (1 when interpolation is reported).
+  Returned fields are \code{mag}, \code{Rjb}, \code{specT}, \code{period},
+  \code{lnY}, \code{sigma}, \code{iflag}, \code{Vs30}, \code{ftype},
+  \code{pga4nl}.
 }
 \description{
-\code{AC10} returns the ground-motion prediction with it sigma of Akkar and Cagnan(2010) GMPE.
-}
-\details{
-Akkar, S., and Z. Cagnan (2010), A local ground-motion predictive model for turkey,
-and its comparison with other regional and global ground-motion models,
-Bulletin of the Seismological Society of America, 100(6), 2978-2995.
-\doi{10.1785/0120090367}
+Estimate ground motion and log standard deviation for one crustal earthquake
+  scenario.
 }
 \examples{
-AC10(6, 20, 0, 0, 760)
-AC10(7, 10, 0, 0, 760)
+AC10(Mag = 6, Rjb = 20, Prd = 0, ftype = 0, Vs30 = 760)
 
+}
+\references{
+Akkar, S., and Z. Cagnan (2010), A local ground-motion predictive model for
+  Turkey, and its comparison with other regional and global ground-motion models,
+  Bulletin of the Seismological Society of America, 100(6), 2978-2995.
+  \doi{10.1785/0120090367}
+}
+\seealso{
+\code{\link{predict_gmpe}}, \code{\link{GMPEhaz.model}}
 }
