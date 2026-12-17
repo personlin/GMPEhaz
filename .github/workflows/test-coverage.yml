@@ -28,11 +28,14 @@ jobs:
 
       - name: Test coverage
         run: |
-          covr::codecov(
+          coverage <- covr::package_coverage(
             quiet = FALSE,
             clean = FALSE,
             install_path = file.path(normalizePath(Sys.getenv("RUNNER_TEMP"), winslash = "/"), "package")
           )
+          print(coverage)
+          cat(sprintf("### Test coverage: %.2f%%\n", covr::percent_coverage(coverage)),
+              file = Sys.getenv("GITHUB_STEP_SUMMARY"), append = TRUE)
         shell: Rscript {0}
 
       - name: Show testthat output
